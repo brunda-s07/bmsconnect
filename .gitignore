@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local SQLite database & uploads
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+resources/uploads/*
+!resources/uploads/.gitkeep
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Spreadsheets / raw academic data files
+*.xlsx
+*.xls
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

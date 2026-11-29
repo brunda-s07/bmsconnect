@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMSConnect – Academic Portal</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   CSS VARIABLES & RESET
+═══════════════════════════════════════════════════ */
+:root {
+  --ink:#18243b;--muted:#718096;--line:#e5eaf3;--bg:#f5f7fc;
+  --blue:#4568f5;--purple:#7b61ff;--green:#0da77b;--red:#e55d63;--amber:#e5a329;
+  --side-w:240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit;cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+img{max-width:100%}
+
+/* ═══════════════════════════════════════════════════
+   DARK MODE
+═══════════════════════════════════════════════════ */
+html.dark{--ink:#e6ebf5;--muted:#93a0b8;--line:#263247;--bg:#0b1120;
+  --blue:#7b93ff;--purple:#a08cff;--green:#2fd19c;--red:#ff7b81;--amber:#f5bd4f;color-scheme:dark}
+html.dark .side,html.dark .card,html.dark .btn,html.dark .modal-box,
+html.dark .field input,html.dark .field select,html.dark .field textarea,html.dark .day{background:#131c2e;color:var(--ink)}
+html.dark .nav-btn{color:#a3aec2}
+html.dark .nav-btn.active,html.dark .nav-btn:hover,html.dark .pill,html.dark .badge,
+html.dark .metric-icon,html.dark .day.head,html.dark .tab-btn.active{background:#1e2a4a;color:var(--blue)}
+html.dark .tab-btn.active{border-color:#3b4f8f}
+html.dark .card,html.dark .modal-box{box-shadow:0 5px 20px #0006}
+html.dark .btn.primary{background:var(--blue);color:#0b1120;border-color:var(--blue)}
+html.dark .btn.danger{background:#3d1a1f;color:#ff8e95;border-color:#5c2a2c}
+html.dark .field label{color:#9aa6bb}
+html.dark .notice{background:#16203a}
+html.dark .good{background:#0f3a2e;color:#4fe0b0}
+html.dark .warn{background:#3a2d0e;color:#f5c46a}
+html.dark .bad{background:#3d1a1f;color:#ff8e95}
+html.dark .bar{background:#222d42}
+html.dark .deadline{background:#151f36;border-color:#263247}
+html.dark .deadline.urgent{background:#33181a;border-color:#5c2a2c}
+html.dark .deadline.soon{background:#33280f;border-color:#5c4718}
+html.dark .deadline.done{background:#0f2e25;border-color:#1d5241}
+html.dark .event{background:#22305a;color:#b5c3ff}
+html.dark .toast-el{background:#e6ebf5;color:#0b1120}
+html.dark select,html.dark input,html.dark textarea{background:#131c2e;color:var(--ink);border:1px solid var(--line)}
+html.dark .goalbox{background:#0f2e25}
+html.dark .goalbox.bad{background:#3d1a1f}
+html.dark .table-marks th{color:var(--muted)}
+html.dark .modal-overlay{background:rgba(0,0,0,.7)}
+html.dark .login-card{background:#131c2e}
+html.dark .role-btn{background:#1e2a4a;border-color:#263247;color:var(--ink)}
+html.dark .role-btn.active{background:#2a3f7a;border-color:var(--blue);color:var(--blue)}
+
+/* ═══════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════ */
+#loginPage{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+#loginPage.hidden{display:none}
+#appShell{display:none;grid-template-columns:var(--side-w) 1fr;min-height:100vh}
+#appShell.show{display:grid}
+
+/* ═══════════════════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════════════════ */
+.login-wrap{width:100%;max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.login-banner{background:linear-gradient(145deg,#4568f5,#7b61ff);padding:48px 36px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+.login-banner h1{font-size:32px;font-weight:900;margin-bottom:8px}
+.login-banner .sub{font-size:14px;opacity:.85;margin-bottom:28px;line-height:1.6}
+.login-banner .feat{display:flex;flex-direction:column;gap:12px}
+.login-banner .feat span{font-size:13px;opacity:.9;display:flex;align-items:center;gap:8px}
+.login-card{background:#fff;padding:40px 36px;display:flex;flex-direction:column;gap:0}
+.login-card h2{font-size:22px;font-weight:850;margin-bottom:4px}
+.login-card .tagline{font-size:12px;color:var(--muted);margin-bottom:22px}
+.role-selector{display:flex;gap:8px;margin-bottom:20px}
+.role-btn{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px 6px;font-size:12px;font-weight:800;background:#f4f6ff;color:var(--muted);transition:all .2s;text-align:center}
+.role-btn.active{background:#edf1ff;border-color:var(--blue);color:var(--blue)}
+.login-err{color:var(--red);font-size:12px;font-weight:750;margin-bottom:10px;display:none}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{padding-right:42px}
+.pw-toggle{position:absolute;right:10px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;padding:4px 6px;line-height:1;border-radius:6px}
+.pw-toggle:hover{color:var(--ink)}
+.login-meta{display:flex;justify-content:flex-end;margin:-6px 0 14px}
+.forgot-link{background:none;border:none;padding:0;font-size:12px;font-weight:700;color:var(--blue);cursor:pointer}
+.forgot-link:hover{text-decoration:underline}
+.theme-toggle-login{position:fixed;top:16px;right:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 13px;font-weight:750;font-size:13px;z-index:9999}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════ */
+.side{background:#fff;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
+.brand{font-size:21px;font-weight:900;padding:0 10px 4px;letter-spacing:-.3px}
+.brand span{color:var(--blue)}
+.sub-brand{font-size:11px;color:var(--muted);padding:0 10px;margin-bottom:22px;text-transform:uppercase;letter-spacing:1px}
+.nav-sep{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1.2px;padding:14px 10px 6px;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav-btn{border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:11px;color:#5f6d83;font-weight:650;font-size:14px;width:100%;display:flex;align-items:center;gap:9px;transition:background .15s,color .15s}
+.nav-btn .ic{font-size:16px;width:20px;text-align:center}
+.nav-btn.active,.nav-btn:hover{background:#edf1ff;color:var(--blue)}
+.side-footer{padding:14px 10px 0;border-top:1px solid var(--line);margin-top:12px}
+.side-footer .user-name{font-size:13px;font-weight:750;color:var(--ink)}
+.side-footer .user-role{font-size:11px;color:var(--muted)}
+
+/* ═══════════════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════════════ */
+main{padding:28px;overflow-y:auto;max-width:1500px;width:100%}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.page-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--blue);font-weight:800}
+.page-title{font-size:28px;font-weight:900;letter-spacing:-.5px;margin:3px 0}
+.page-sub{font-size:13px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{border-radius:99px;padding:6px 12px;background:#edf1ff;color:var(--blue);font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:6px}
+.theme-toggle{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 12px;font-weight:750;font-size:13px}
+
+/* ═══════════════════════════════════════════════════
+   VIEWS
+═══════════════════════════════════════════════════ */
+.view{display:none}
+.view.active{display:block}
+
+/* ═══════════════════════════════════════════════════
+   CARDS & GRID
+═══════════════════════════════════════════════════ */
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 18px #253e6705}
+.card h3{font-size:16px;margin-bottom:14px;font-weight:800}
+.card-title{font-size:16px;font-weight:800;margin-bottom:14px}
+.metric{font-size:30px;font-weight:900;letter-spacing:-1px}
+.metric-label{font-size:11px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.5px}
+.metric-icon{float:right;font-size:20px;background:#edf1ff;padding:8px 10px;border-radius:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
+.section-head h2{font-size:18px;font-weight:800;margin:0}
+
+/* Buttons */
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:750;color:var(--ink);white-space:nowrap;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.sm{font-size:12px;padding:6px 10px}
+.btn.danger{background:#ffeded;color:var(--red);border-color:#ffd2cb}
+.btn.success{background:#e5f8f1;color:var(--green);border-color:#c7eddf}
+
+/* Forms */
+.field{display:grid;gap:5px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:750;color:#68768b}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);outline:none}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.form-row{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+
+/* Badges */
+.badge{font-size:11px;font-weight:800;border-radius:99px;padding:4px 9px;background:#edf1ff;color:var(--blue);white-space:nowrap;display:inline-block}
+.good{background:#e5f8f1;color:#07865f}
+.warn{background:#fff3db;color:#a56b00}
+.bad{background:#ffeded;color:#c63d4b}
+
+/* Progress bar */
+.bar{height:7px;background:#edf0f6;border-radius:9px;overflow:hidden;margin:7px 0}
+.bar span{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .4s}
+.bar.g span{background:var(--green)}
+.bar.r span{background:var(--red)}
+
+/* Subject row */
+.sub-row{padding:13px 0;border-bottom:1px solid var(--line)}
+.sub-row:last-child{border-bottom:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* Notice */
+.notice{padding:12px 14px;background:#f4f6ff;border-radius:12px;margin:8px 0;border-left:3px solid var(--blue)}
+.notice b{display:block;margin-bottom:3px}
+.notice small{font-size:12px;color:var(--muted)}
+
+/* Deadline */
+.deadline{padding:14px;border-radius:14px;margin:9px 0;border:1px solid var(--line);background:#f4f7ff}
+.deadline.urgent{background:#fff0ee;border-color:#ffd2cb}
+.deadline.soon{background:#fff7e5;border-color:#ffe2a8}
+.deadline.done{background:#e8f8f1;border-color:#c7eddf}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.tab-btn{border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:10px;font-weight:750;font-size:13px;transition:background .15s}
+.tab-btn.active{background:#edf1ff;border-color:#b9c6ff;color:var(--blue)}
+
+/* Calendar */
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{min-height:90px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;font-size:12px}
+.day.head{min-height:auto;background:#edf1ff;border:0;font-weight:800;text-align:center;padding:6px}
+.day.today{border-color:var(--blue);background:#f0f3ff}
+.day.other-month{opacity:.45}
+.event{margin-top:4px;background:#e8edff;color:#3c56c4;padding:3px 5px;border-radius:5px;font-size:10px;overflow-wrap:anywhere;line-height:1.3}
+.event.holiday{background:#ffe8e8;color:#c63d4b}
+.event.cie{background:#fff3db;color:#a56b00}
+.event.see{background:#fce4ff;color:#7b18a0}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.tbl th{text-align:left;color:var(--muted);font-weight:750;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl td{padding:14px 8px;border-bottom:1px solid var(--line)}
+table.tbl td:first-child{font-weight:700}
+table.tbl tbody tr:hover{background:#f8faff}
+html.dark table.tbl tbody tr:hover{background:#1a2540}
+
+/* Toast */
+.toast-el{position:fixed;bottom:22px;right:22px;background:#17243b;color:#fff;padding:13px 18px;border-radius:12px;display:none;box-shadow:0 8px 30px #0003;z-index:9999;font-weight:600;max-width:320px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:520px;box-shadow:0 20px 50px rgba(0,0,0,.2);border:1px solid var(--line);max-height:90vh;overflow-y:auto}
+.modal-box h3{font-size:20px;font-weight:850;margin-bottom:18px}
+.modal-close{float:right;border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--muted);line-height:1}
+
+/* Status badges */
+.status-submitted{background:#e5f8f1;color:#07865f}
+.status-late{background:#ffeded;color:#c63d4b}
+.status-evaluated{background:#edf1ff;color:var(--blue)}
+.status-under_evaluation{background:#fff3db;color:#a56b00}
+
+/* Timetable grid */
+.tt-grid{display:grid;gap:8px}
+.tt-slot{display:grid;grid-template-columns:100px 1fr;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.tt-time{background:#f4f6ff;padding:12px;font-size:12px;font-weight:800;color:var(--blue);display:flex;align-items:center;justify-content:center;text-align:center}
+.tt-info{padding:12px 14px}
+.tt-course{font-weight:800;font-size:14px}
+.tt-meta{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* Admin quick-action cards */
+.action-card{border-radius:16px;padding:20px;cursor:pointer;border:1px solid var(--line);background:#fff;text-align:left;transition:box-shadow .2s,transform .15s}
+.action-card:hover{box-shadow:0 6px 24px #4568f520;transform:translateY(-2px)}
+.action-card .ac-icon{font-size:28px;margin-bottom:10px}
+.action-card .ac-title{font-weight:800;font-size:15px}
+.action-card .ac-desc{font-size:12px;color:var(--muted);margin-top:4px}
+html.dark .action-card{background:#131c2e}
+
+/* Goalbox */
+.goalbox{padding:16px 18px;border-radius:14px;background:#e6f7f0;border-left:4px solid var(--green)}
+.goalbox.bad{background:#ffeded;border-left-color:var(--red)}
+
+/* Responsive */
+@media(max-width:950px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #appShell.show{grid-template-columns:1fr}
+  .side{position:static;height:auto;padding:12px}
+  .nav{flex-direction:row;overflow-x:auto;flex-wrap:nowrap}
+  .nav-btn{white-space:nowrap;flex-shrink:0}
+  .nav-sep{display:none}
+  .login-wrap{grid-template-columns:1fr;max-width:420px}
+  .login-banner{padding:28px;text-align:center}
+}
+@media(max-width:600px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .calendar{gap:3px}
+  .day{min-height:60px;padding:4px;font-size:10px}
+  .event{font-size:9px}
+  main{padding:16px}
+}
+</style>
+<script>
+// Theme init (before render to prevent flash)
+(function(){var t;try{t=localStorage.getItem('bms-theme')}catch(e){}
+if(t!=='light')document.documentElement.classList.add('dark');})();
+</script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════════════ -->
+<button class="theme-toggle-login" onclick="toggleTheme()" id="themeToggleLogin">☀ Light</button>
+
+<div id="loginPage">
+  <div class="login-wrap">
+    <div class="login-banner">
+      <div style="font-size:36px;font-weight:900;margin-bottom:6px">BMS<span style="opacity:.7">Connect</span></div>
+      <div style="font-size:13px;opacity:.7;margin-bottom:28px;letter-spacing:.5px">B.M.S. COLLEGE OF ENGINEERING</div>
+      <div class="sub">Your unified academic portal for CSE 3rd Semester, 2024–2028 Batch.</div>
+      <div class="feat">
+        <span>🎓 Role-based student, teacher & admin access</span>
+        <span>📊 Attendance, marks & assignment tracking</span>
+        <span>📅 Academic calendar & CIE schedule</span>
+        <span>📂 Subject-wise notes & PYQs</span>
+        <span>📢 Real-time announcements</span>
+      </div>
+    </div>
+    <div class="login-card">
+      <h2>Sign In</h2>
+      <div class="tagline">Select your role to continue</div>
+
+      <div class="role-selector" role="tablist" aria-label="Select role">
+        <button type="button" class="role-btn active" data-role="student" onclick="selectRole('student')">🎓 Student</button>
+        <button type="button" class="role-btn" data-role="teacher" onclick="selectRole('teacher')">👨‍🏫 Teacher</button>
+        <button type="button" class="role-btn" data-role="admin" onclick="selectRole('admin')">⚙️ Admin</button>
+      </div>
+
+      <div class="login-err" id="loginErr"></div>
+
+      <div class="field">
+        <label for="loginEmail">College Email</label>
+        <input type="email" id="loginEmail" placeholder="yourname@bmsce.ac.in" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button type="button" class="pw-toggle" id="pwToggleBtn" onclick="togglePasswordVisibility()" aria-label="Show password" title="Show password">👁️</button>
+        </div>
+      </div>
+      <div class="login-meta">
+        <button type="button" class="forgot-link" onclick="showForgotPassword()">Forgot Password?</button>
+      </div>
+      <button type="button" class="btn primary" style="width:100%;padding:12px" onclick="doLogin()" id="loginBtn">Sign In</button>
+
+      <p style="font-size:11px;color:var(--muted);margin-top:16px;text-align:center">
+        <em>This portal is for local review only. Not publicly deployed.</em>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════════════ -->
+<div id="appShell">
+  <!-- SIDEBAR -->
+  <aside class="side" id="sidebar">
+    <div class="brand">BMS<span>Connect</span></div>
+    <div class="sub-brand" id="roleLabel">Student Hub</div>
+    <nav class="nav" id="navMenu"></nav>
+    <div class="side-footer">
+      <div class="user-name" id="sideUserName">—</div>
+      <div class="user-role" id="sideUserRole">—</div>
+      <button class="btn sm danger" style="margin-top:10px;width:100%" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="mainArea">
+    <div class="top-bar">
+      <div>
+        <div class="page-eyebrow" id="pageEyebrow">Dashboard</div>
+        <div class="page-title" id="pageTitle">Home</div>
+        <div class="page-sub" id="pageSub"></div>
+      </div>
+      <div class="top-actions">
+        <div class="pill" id="topUserPill">—</div>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">☀ Light</button>
+      </div>
+    </div>
+
+    <div id="viewContainer"></div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast-el" id="toast"></div>
+
+<!-- Generic Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// GLOBAL STATE
+// ═══════════════════════════════════════════════════════════════
+const API = '';  // Same origin
+let currentRole = 'student';
+let currentUser = null;
+let currentProfile = null;
+let activeView = '';
+
+// ═══════════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════════
+function toggleTheme(){
+  const d = document.documentElement.classList.toggle('dark');
+  try{localStorage.setItem('bms-theme', d?'dark':'light')}catch(e){}
+  document.getElementById('themeToggle').textContent = d?'☀ Light':'☾ Dark';
+  document.getElementById('themeToggleLogin').textContent = d?'☀ Light':'☾ Dark';
+}
+(function(){
+  const dark = document.documentElement.classList.contains('dark');
+  document.getElementById('themeToggle').textContent = dark?'☀ Light':'☾ Dark';
+  document.getElementById('themeToggleLogin').textContent = dark?'☀ Light':'☾ Dark';
+})();
+
+// ═══════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg, dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.style.display='none',dur);
+}
+function openModal(html, maxw='520px'){
+  document.getElementById('modalContent').innerHTML=html;
+  document.getElementById('modalBox').style.maxWidth=maxw;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function fmt(d){if(!d)return '—';try{return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return d}}
+function fmtPct(a,t){return t>0?Math.round(a/t*100)+'%':'0%'}
+function today(){return new Date().toISOString().slice(0,10)}
+function daysFromNow(d){return Math.round((new Date(d)-new Date(today()))/86400000)}
+
+async function api(url, method='GET', data=null, formData=false){
+  const opts={method,credentials:'include',headers:{}};
+  if(data && method!=='GET'){
+    if(formData){opts.body=data}
+    else{opts.headers['Content-Type']='application/json'; opts.body=JSON.stringify(data)}
+  }
+  try{
+    const r=await fetch(API+url,opts);
+    const j=await r.json().catch(()=>({}));
+    return{ok:r.ok,status:r.status,data:j};
+  }catch(e){return{ok:false,error:e.message,networkError:true}}
+}
+
+function loading(el){el.innerHTML='<div style="color:var(--muted);padding:20px;text-align:center">Loading…</div>'}
+function empty(el,msg='No data yet.'){el.innerHTML=`<div style="color:var(--muted);padding:14px">${esc(msg)}</div>`}
+
+// ═══════════════════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════════════════
+function selectRole(role){
+  currentRole=role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('active',b.dataset.role===role));
+}
+
+function togglePasswordVisibility(){
+  const input=document.getElementById('loginPassword');
+  const btn=document.getElementById('pwToggleBtn');
+  const show=input.type==='password';
+  input.type=show?'text':'password';
+  btn.textContent=show?'🙈':'👁️';
+  btn.setAttribute('aria-label',show?'Hide password':'Show password');
+  btn.title=show?'Hide password':'Show password';
+}
+
+function showForgotPassword(){
+  openModal(`<h3>Forgot Password</h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0 16px">
+      Self-service password reset and institutional account activation are planned for a future phase.<br><br>
+      Please contact your department coordinator or BMSCE Academic Administration for account assistance.
+    </p>
+    <button type="button" class="btn primary" style="width:100%" onclick="closeModal()">Close</button>`, '420px');
+}
+
+async function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pw=document.getElementById('loginPassword').value;
+  const errEl=document.getElementById('loginErr');
+  const btn=document.getElementById('loginBtn');
+  if(!email||!pw){errEl.textContent='Please enter email and password.';errEl.style.display='block';return}
+  btn.disabled=true; btn.textContent='Signing in…';
+  const res=await api('/api/login','POST',{email,password:pw});
+  btn.disabled=false; btn.textContent='Sign In';
+  if(res.ok){
+    currentProfile=res.data.profile;
+    launchApp(res.data.role,res.data.profile);
+  }else{
+    errEl.textContent=(res.data&&res.data.error)||'Login failed. Check your credentials.';
+    errEl.style.display='block';
+  }
+}
+
+async function checkSession(){
+  const res=await api('/api/me');
+  if(res.ok&&res.data.authenticated){
+    currentProfile=res.data.profile;
+    launchApp(res.data.role,res.data.profile);
+    return true;
+  }
+  return false;
+}
+
+function launchApp(role, profile){
+  currentRole=role;
+  currentProfile=profile;
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('appShell').classList.add('show');
+
+  const name = profile.full_name || profile.email || 'User';
+  const roleLbl = {student:'Student Hub',teacher:'Faculty Portal',admin:'Admin Console'}[role];
+  document.getElementById('roleLabel').textContent=roleLbl;
+  document.getElementById('sideUserName').textContent=name;
+  document.getElementById('sideUserRole').textContent=({student:'Student',teacher:'Teacher / Faculty',admin:'Administrator'}[role]);
+  document.getElementById('topUserPill').textContent='✦ '+name;
+
+  buildNav(role);
+  navigateTo(role==='student'?'stu-dashboard':role==='teacher'?'tch-dashboard':'adm-dashboard');
+}
+
+async function logout(){
+  await api('/api/logout','POST');
+  document.getElementById('appShell').classList.remove('show');
+  document.getElementById('loginPage').classList.remove('hidden');
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPassword').value='';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+const navDefs = {
+  student:[
+    {id:'stu-dashboard',ic:'⌂',label:'Dashboard'},
+    {id:'stu-attendance',ic:'◷',label:'Attendance'},
+    {id:'stu-marks',ic:'◎',label:'Marks & CGPA'},
+    {id:'stu-assignments',ic:'▣',label:'Assignments'},
+    {id:'stu-notes',ic:'▤',label:'Notes & PYQs'},
+    {id:'stu-calendar',ic:'▦',label:'Calendar'},
+    {id:'stu-activity',ic:'★',label:'Activity Points'},
+    {id:'stu-announcements',ic:'◉',label:'Announcements'},
+  ],
+  teacher:[
+    {id:'tch-dashboard',ic:'⌂',label:'Dashboard'},
+    {id:'tch-classes',ic:'🏫',label:'My Classes'},
+    {id:'tch-attendance',ic:'◷',label:'Attendance'},
+    {id:'tch-marks',ic:'◎',label:'Marks Entry'},
+    {id:'tch-assignments',ic:'▣',label:'Assignments'},
+    {id:'tch-submissions',ic:'📥',label:'Submissions'},
+    {id:'tch-resources',ic:'▤',label:'Notes & PYQs'},
+    {id:'tch-announcements',ic:'◉',label:'Announcements'},
+    {id:'tch-timetable',ic:'▦',label:'Timetable'},
+  ],
+  admin:[
+    {id:'adm-dashboard',ic:'⌂',label:'Dashboard'},
+    {id:'adm-students',ic:'🎓',label:'Students'},
+    {id:'adm-teachers',ic:'👨‍🏫',label:'Faculty'},
+    {id:'adm-allocations',ic:'🔗',label:'Allocations'},
+    {id:'adm-courses',ic:'📚',label:'Courses'},
+    {id:'adm-timetable',ic:'▦',label:'Timetable'},
+    {id:'adm-calendar',ic:'📅',label:'Calendar'},
+    {id:'adm-announcements',ic:'◉',label:'Announcements'},
+    {id:'adm-exam',ic:'📝',label:'Exam Schedule'},
+  ]
+};
+
+function buildNav(role){
+  const nav=document.getElementById('navMenu');
+  nav.innerHTML=navDefs[role].map(n=>`
+    <button class="nav-btn" data-id="${n.id}" onclick="navigateTo('${n.id}')">
+      <span class="ic">${n.ic}</span>${esc(n.label)}
+    </button>`).join('');
+}
+
+function navigateTo(id){
+  activeView=id;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+  const def=Object.values(navDefs).flat().find(n=>n.id===id);
+  if(def){
+    document.getElementById('pageEyebrow').textContent=({student:'Student Workspace',teacher:'Faculty Portal',admin:'Admin Console'}[currentRole]);
+    document.getElementById('pageTitle').textContent=def.label;
+  }
+  renderView(id);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// VIEW ROUTER
+// ═══════════════════════════════════════════════════════════════
+function renderView(id){
+  const c=document.getElementById('viewContainer');
+  c.innerHTML='';
+  const handlers={
+    'stu-dashboard':renderStudentDashboard,
+    'stu-attendance':renderStudentAttendance,
+    'stu-marks':renderStudentMarks,
+    'stu-assignments':renderStudentAssignments,
+    'stu-notes':renderStudentNotes,
+    'stu-calendar':renderStudentCalendar,
+    'stu-activity':renderStudentActivity,
+    'stu-announcements':renderAnnouncements,
+    'tch-dashboard':renderTeacherDashboard,
+    'tch-classes':renderTeacherClasses,
+    'tch-attendance':renderTeacherAttendance,
+    'tch-marks':renderTeacherMarks,
+    'tch-assignments':renderTeacherAssignments,
+    'tch-submissions':renderTeacherSubmissions,
+    'tch-resources':renderTeacherResources,
+    'tch-announcements':renderTeacherAnnouncements,
+    'tch-timetable':renderTeacherTimetable,
+    'adm-dashboard':renderAdminDashboard,
+    'adm-students':renderAdminStudents,
+    'adm-teachers':renderAdminTeachers,
+    'adm-allocations':renderAdminAllocations,
+    'adm-courses':renderAdminCourses,
+    'adm-timetable':renderAdminTimetable,
+    'adm-calendar':renderAdminCalendar,
+    'adm-announcements':renderAdminAnnouncements,
+    'adm-exam':renderAdminExam,
+  };
+  if(handlers[id]) handlers[id](c);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ── STUDENT VIEWS ──
+// ═══════════════════════════════════════════════════════════════
+async function renderStudentDashboard(c){
+  c.innerHTML=`<div class="grid g4" id="stuMetrics"><div class="card"><div class="metric">—</div><div class="metric-label">Overall Attendance</div></div></div>
+  <div style="margin-top:16px" class="grid g2">
+    <div class="card" id="stuUpcoming"><h3>Upcoming Assignments</h3><div class="muted">Loading…</div></div>
+    <div class="card" id="stuAttSnap"><h3>Attendance Snapshot</h3><div class="muted">Loading…</div></div>
+  </div>
+  <div style="margin-top:16px" class="card" id="stuAnnCard"><h3>Recent Announcements</h3><div class="muted">Loading…</div></div>`;
+  const r=await api('/api/student/dashboard');
+  if(!r.ok){c.innerHTML='<div class="card">Could not load dashboard.</div>';return}
+  const d=r.data;
+  document.getElementById('stuMetrics').innerHTML=`
+    <div class="card"><span class="metric-icon">◷</span><div class="metric">${d.overall_attendance}%</div><div class="metric-label">Overall Attendance</div></div>
+    <div class="card"><span class="metric-icon">▣</span><div class="metric">${d.pending_assignments}</div><div class="metric-label">Pending Assignments</div></div>
+    <div class="card"><span class="metric-icon">★</span><div class="metric">${d.activity_points||0}</div><div class="metric-label">Activity Points</div></div>
+    <div class="card"><span class="metric-icon">🏷</span><div class="metric">${esc(d.section)}</div><div class="metric-label">Section</div></div>`;
+  const up=document.getElementById('stuUpcoming');
+  up.innerHTML='<h3>Upcoming Assignments (7 days)</h3>'+(d.upcoming_assignments.length
+    ?d.upcoming_assignments.map(a=>`<div class="notice"><b>${esc(a.title)}</b><small>${esc(a.course_title)} · Due: ${fmt(a.due_date)}</small></div>`).join('')
+    :'<div class="muted" style="padding:8px">No upcoming assignments. 🎉</div>')+
+    `<button class="btn sm" style="margin-top:10px" onclick="navigateTo('stu-assignments')">View all assignments →</button>`;
+  const sn=document.getElementById('stuAttSnap');
+  sn.innerHTML='<h3>Attendance Snapshot</h3>'+d.attendance_snapshot.map(s=>{
+    const p=s.percentage;
+    return`<div class="sub-row"><div class="row"><b>${esc(s.course_title)}</b><span class="badge ${p>=85?'good':'warn'}">${p}%</span></div>
+    <div class="bar ${p>=85?'g':'r'}"><span style="width:${Math.min(100,p)}%"></span></div>
+    <div style="font-size:12px;color:var(--muted)">${s.attended}/${s.total_marked} classes</div></div>`;
+  }).join('')+`<button class="btn sm" style="margin-top:10px" onclick="navigateTo('stu-attendance')">Manage attendance →</button>`;
+  const an=document.getElementById('stuAnnCard');
+  an.innerHTML='<h3>Recent Announcements</h3>'+(d.announcements.length
+    ?d.announcements.map(a=>`<div class="notice"><b>${esc(a.title)}</b><small>${esc(a.body).slice(0,120)}${a.body.length>120?'…':''} · ${fmt(a.posted_at)}</small></div>`).join('')
+    :'<div class="muted" style="padding:8px">No announcements.</div>')+
+    `<button class="btn sm" style="margin-top:10px" onclick="navigateTo('stu-announcements')">All announcements →</button>`;
+}
+
+async function renderStudentAttendance(c){
+  c.innerHTML=`<div class="grid g2">
+    <div class="card" id="attList"><h3>Course Attendance</h3><div class="muted">Loading…</div></div>
+    <div class="card"><h3>Attendance What-If</h3>
+      <div class="field"><label>Subject</label><select id="simSub"></select></div>
+      <div class="field"><label>Classes you plan to skip: <b id="skipNum">0</b></label>
+        <input type="range" id="skipSlider" min="0" max="20" value="0" oninput="simulateAtt()"></div>
+      <div id="simResult" class="notice">Select a subject above.</div>
+    </div>
+  </div>`;
+  const r=await api('/api/student/attendance');
+  if(!r.ok) return;
+  const list=document.getElementById('attList');
+  const att=r.data;
+  if(!att.length){list.innerHTML='<h3>Course Attendance</h3><div class="muted">No attendance data yet. Classes may not have started.</div>';return}
+  list.innerHTML='<h3>Course Attendance</h3><div style="font-size:12px;color:var(--muted);margin-bottom:12px">85% minimum required for SEE eligibility</div>'+
+    att.map(s=>{
+      const p=s.percentage,safe=s.total_marked>0;
+      const canMiss=safe?Math.max(0,Math.floor((s.attended-0.85*s.total_marked)/0.85)):0;
+      const needMore=safe&&p<85?Math.ceil((0.85*s.total_marked-s.attended)/0.15):0;
+      return`<div class="sub-row">
+        <div class="row"><b>${esc(s.course_title)}</b><span class="badge ${p>=85?'good':'warn'}">${p}%</span></div>
+        <div class="bar ${p>=85?'g':'r'}"><span style="width:${Math.min(100,p)}%"></span></div>
+        <div class="row muted" style="font-size:12px">
+          <span>${s.attended}/${s.total_marked} classes</span>
+          <span>${p>=85?`Can miss ${canMiss} more`:`Attend ${needMore} straight to reach 85%`}</span>
+        </div></div>`;
+    }).join('');
+  window._attData=att;
+  const sel=document.getElementById('simSub');
+  sel.innerHTML=att.map(s=>`<option value="${esc(s.course_code)}">${esc(s.course_title)}</option>`).join('');
+  sel.onchange=simulateAtt; simulateAtt();
+}
+
+function simulateAtt(){
+  const sub=document.getElementById('simSub').value;
+  const n=+document.getElementById('skipSlider').value;
+  document.getElementById('skipNum').textContent=n;
+  const s=(window._attData||[]).find(x=>x.course_code===sub);
+  if(!s){document.getElementById('simResult').innerHTML='Select a subject.';return}
+  const p=(s.total_marked+n)>0?((s.attended/(s.total_marked+n))*100):0;
+  document.getElementById('simResult').innerHTML=`Projected: <b>${p.toFixed(1)}%</b><br>${p>=85?'✅ Above 85% — eligible for SEE.':'⚠️ Below 85% — attend more classes.'}`;
+}
+
+async function renderStudentMarks(c){
+  c.innerHTML=`<div class="grid g2">
+    <div class="card" id="marksList"><h3>CIE Marks (Published)</h3><div class="muted">Loading…</div></div>
+    <div class="card"><h3>Target CGPA Goal Calculator</h3>
+      <div class="field"><label>Current CGPA</label><input type="number" id="cCgpa" min="0" max="10" step=".01" value="0" oninput="calcCgpa()"></div>
+      <div class="field"><label>Target CGPA</label><input type="number" id="gCgpa" min="0" max="10" step=".01" value="9" oninput="calcCgpa()"></div>
+      <div class="form-row">
+        <div class="field"><label>Completed Credits</label><input type="number" id="dCred" min="1" value="0" oninput="calcCgpa()"></div>
+        <div class="field"><label>Upcoming Credits</label><input type="number" id="nCred" min="1" value="22" oninput="calcCgpa()"></div>
+      </div>
+      <div id="cgpaResult" class="goalbox"><b>Enter your CGPA above.</b></div>
+    </div></div>`;
+  const r=await api('/api/student/marks');
+  const el=document.getElementById('marksList');
+  if(!r.ok||!r.data.length){
+    el.innerHTML='<h3>CIE Marks (Published)</h3><div class="notice"><b>No marks published yet.</b><small>Marks will appear here once your teachers publish them.</small></div>';
+    return;
+  }
+  // Group by course
+  const byC={};
+  for(const m of r.data){if(!byC[m.course_code])byC[m.course_code]={title:m.course_title,marks:[]};byC[m.course_code].marks.push(m)}
+  el.innerHTML='<h3>CIE Marks (Published)</h3>'+
+    Object.values(byC).map(g=>`
+      <div style="margin-bottom:14px">
+        <div style="font-weight:800;margin-bottom:6px">${esc(g.title)}</div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Component</th><th>Obtained</th><th>Max</th><th>%</th></tr></thead>
+          <tbody>${g.marks.map(m=>{
+            const pct=m.max_marks>0?Math.round(m.obtained_marks/m.max_marks*100):0;
+            return`<tr><td>${esc(m.component)}</td><td>${m.obtained_marks}</td><td>${m.max_marks}</td>
+              <td class="${pct>=50?'pg':pct>=40?'pa':'pr'}">${pct}%</td></tr>`;
+          }).join('')}</tbody></table></div></div>`).join('');
+  calcCgpa();
+}
+
+function calcCgpa(){
+  const c=+(document.getElementById('cCgpa')||{}).value||0;
+  const g=+(document.getElementById('gCgpa')||{}).value||9;
+  const d=+(document.getElementById('dCred')||{}).value||0;
+  const n=+(document.getElementById('nCred')||{}).value||22;
+  const req=(g*(d+n)-c*d)/(n||1);
+  const r=document.getElementById('cgpaResult');
+  if(!r)return;
+  r.className='goalbox'+(req>10?' bad':'');
+  r.innerHTML=req>10?`<b>Target not reachable with these credits.</b><br><small>Required SGPA: ${req.toFixed(2)}/10</small>`
+    :req<=0?`<b>Already on target! 🎉</b><br><small>Your CGPA is at or above ${g}.</small>`
+    :`<b>Target SGPA: ${req.toFixed(2)} / 10.0</b><br><small>Maintain ${req.toFixed(2)} SGPA across next ${n} credits to reach CGPA ${g}.</small>`;
+}
+
+async function renderStudentAssignments(c){
+  c.innerHTML=`<div class="card" id="asgList"><h3>Assignments</h3><div class="muted">Loading…</div></div>`;
+  const r=await api('/api/student/assignments');
+  const el=document.getElementById('asgList');
+  if(!r.ok){el.innerHTML='<h3>Assignments</h3><div class="muted">Could not load assignments.</div>';return}
+  const asgns=r.data;
+  if(!asgns.length){el.innerHTML='<h3>Assignments</h3><div class="notice"><b>No assignments yet.</b><small>Assignments posted by your teachers will appear here.</small></div>';return}
+  el.innerHTML='<h3>Assignments</h3><div style="font-size:12px;color:var(--muted);margin-bottom:12px">🔴 Overdue &nbsp; 🟠 Due soon &nbsp; 🔵 Upcoming &nbsp; 🟢 Submitted</div>'+
+    asgns.map(a=>{
+      const d=a.due_date?daysFromNow(a.due_date):99;
+      const sub=a.submission_status;
+      const cl=sub==='evaluated'||sub==='submitted'?'done':d<0?'urgent':d<=3?'soon':'';
+      const statusLabel=sub?({submitted:'✅ Submitted',late:'⚠️ Late Submitted',under_evaluation:'🔍 Under Evaluation',evaluated:'✅ Evaluated'}[sub]||sub):'📌 Not Submitted';
+      return`<div class="deadline ${cl}">
+        <div class="row">
+          <div><b>${esc(a.title)}</b><div style="font-size:12px;color:var(--muted)">${esc(a.course_title)} · Due: ${a.due_date?fmt(a.due_date):'No deadline'} · Max: ${a.max_marks} marks</div>
+            ${a.description?`<div style="font-size:12px;margin-top:4px">${esc(a.description)}</div>`:''}
+          </div>
+          <span class="badge ${sub?'good':d<0?'bad':d<=3?'warn':''}">${statusLabel}</span>
+        </div>
+        ${sub==='evaluated'&&a.feedback?`<div class="notice" style="margin-top:8px"><b>Feedback:</b> ${esc(a.feedback)} ${a.marks_obtained!==null?'· Marks: '+a.marks_obtained+'/'+a.max_marks:''}</div>`:''}
+        ${!sub&&d>=0?`<div style="margin-top:10px"><button class="btn sm primary" onclick="openSubmitModal(${a.assignment_id},'${esc(a.title)}',${a.max_marks})">Submit Assignment</button></div>`:''}
+      </div>`;
+    }).join('');
+}
+
+function openSubmitModal(id, title, max){
+  openModal(`<h3>Submit: ${esc(title)}</h3>
+    <div class="field"><label>Text Response (optional)</label><textarea id="subText" placeholder="Write your answer here…"></textarea></div>
+    <div class="field"><label>Link URL (optional)</label><input id="subLink" placeholder="https://..."></div>
+    <div class="field"><label>Upload File (optional, max 25MB)</label><input type="file" id="subFile"></div>
+    <button class="btn primary" style="width:100%" onclick="submitAssignment(${id})">Submit</button>`);
+}
+
+async function submitAssignment(id){
+  const fd=new FormData();
+  fd.append('submission_text',document.getElementById('subText').value);
+  fd.append('link_url',document.getElementById('subLink').value);
+  const f=document.getElementById('subFile').files[0];
+  if(f) fd.append('file',f);
+  const r=await api(`/api/student/assignments/${id}/submit`,'POST',fd,true);
+  if(r.ok){toast('Assignment submitted successfully!');closeModal();renderStudentAssignments(document.getElementById('viewContainer'))}
+  else toast(r.data.error||'Submission failed.');
+}
+
+async function renderStudentNotes(c){
+  c.innerHTML=`<div class="card">
+    <h3>Notes, PYQs & Study Materials</h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Select a subject to view available study materials.</div>
+    <div class="tabs" id="notesTabs"></div>
+    <div id="notesContent"><div class="muted">Loading…</div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>🔗 External Resources</h3>
+    <div class="notice"><b>NoteGo – BMSCE Notes & PYQs</b>
+      <small>Student-run repository for BMSCE CSE lecture notes, PYQs, lab manuals and syllabus documents.</small>
+      <a href="https://notego.in/" target="_blank" rel="noopener noreferrer" class="btn sm primary" style="display:inline-block;margin-top:8px">Open NoteGo →</a>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">
+      ⚠️ NoteGo is an external site. BMSConnect does not host, guarantee or audit its content. Use at your own discretion.
+    </div>
+  </div>`;
+  const r=await api('/api/resources');
+  if(!r.ok) return;
+  const all=r.data.filter(x=>!x.external_url||x.file_path);
+  const byCourse={};
+  for(const rr of r.data){
+    if(!byCourse[rr.course_code]) byCourse[rr.course_code]=[];
+    byCourse[rr.course_code].push(rr);
+  }
+  const codes=Object.keys(byCourse);
+  if(!codes.length){document.getElementById('notesContent').innerHTML='<div class="muted">No materials uploaded yet.</div>';return}
+  let sel=codes[0];
+  function renderNotes(code){
+    sel=code;
+    document.querySelectorAll('#notesTabs .tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.c===code));
+    const items=byCourse[code]||[];
+    document.getElementById('notesContent').innerHTML=`<div class="grid g3">${items.map(x=>{
+      const hasFile=x.file_path;
+      const hasExt=x.external_url;
+      return`<div class="card">
+        <span class="badge">${({notes:'NOTES',pyq:'PYQ',syllabus:'SYLLABUS',lab_manual:'LAB MANUAL',other:'OTHER'}[x.resource_type]||x.resource_type)}</span>
+        ${x.unit_number?`<span class="badge" style="margin-left:4px">Unit ${x.unit_number}</span>`:''}
+        <h3 style="margin-top:10px;font-size:14px">${esc(x.title)}</h3>
+        ${x.topic?`<div style="font-size:12px;color:var(--muted);margin-bottom:10px">${esc(x.topic)}</div>`:''}
+        ${hasExt?`<a href="${esc(x.external_url)}" target="_blank" rel="noopener noreferrer" class="btn sm primary">Open External Link</a>`:
+          hasFile?`<a href="/api/resources/file/${esc(x.file_path)}" target="_blank" class="btn sm primary">📄 Open PDF</a>`:
+          `<button class="btn sm" onclick="toast('Place PDF file «${esc(x.file_path)}» in resources/notes/ folder.')">📂 File Not Uploaded Yet</button>`}
+      </div>`;
+    }).join('')}</div>`;
+  }
+  document.getElementById('notesTabs').innerHTML=codes.map(code=>`<button class="tab-btn ${code===sel?'active':''}" data-c="${code}" onclick="renderNotesTab('${code}')">${esc(code)}</button>`).join('');
+  window.renderNotesTab=renderNotes;
+  renderNotes(sel);
+}
+
+async function renderStudentCalendar(c){
+  c.innerHTML=`<div class="card"><div class="row" style="margin-bottom:14px">
+    <div><h3 style="margin:0">Academic Calendar</h3><div style="font-size:12px;color:var(--muted)">Odd Semester 2026–27 · CSE 3rd Semester</div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn sm" onclick="prevCalMonth()">‹</button>
+      <span id="calMonthLabel" style="font-weight:800;min-width:140px;text-align:center"></span>
+      <button class="btn sm" onclick="nextCalMonth()">›</button>
+    </div></div>
+    <div class="calendar" id="calGrid"></div>
+    <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;font-size:12px">
+      <span><span class="event">📅</span> Event</span>
+      <span><span class="event holiday">🏖</span> Holiday</span>
+      <span><span class="event cie">📝</span> CIE</span>
+      <span><span class="event see">🎓</span> SEE</span>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Upcoming Events</h3><div id="upcomingEvList"><div class="muted">Loading…</div></div></div>`;
+  const r=await api('/api/events');
+  window._evData=r.ok?r.data:[];
+  window._calDate=new Date(); window._calDate.setDate(1);
+  renderCalGrid();
+  const upcoming=(window._evData).filter(e=>e.event_date>=today()).slice(0,6);
+  document.getElementById('upcomingEvList').innerHTML=upcoming.length
+    ?upcoming.map(e=>`<div class="deadline ${e.is_holiday?'done':e.event_type==='cie'?'soon':e.event_type==='see'?'urgent':''}">
+        <div class="row"><div><b>${esc(e.title)}</b><div style="font-size:12px;color:var(--muted)">${fmt(e.event_date)}${e.end_date&&e.end_date!==e.event_date?' – '+fmt(e.end_date):''} · ${esc(e.event_type).toUpperCase()}</div></div></div>
+        ${e.description?`<div style="font-size:12px;margin-top:4px">${esc(e.description)}</div>`:''}
+      </div>`).join('')
+    :'<div class="muted">No upcoming events.</div>';
+}
+
+function renderCalGrid(){
+  const d=window._calDate;
+  const y=d.getFullYear(),m=d.getMonth();
+  document.getElementById('calMonthLabel').textContent=d.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const first=new Date(y,m,1),last=new Date(y,m+1,0);
+  const startDay=(first.getDay()+6)%7;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let html=days.map(x=>`<div class="day head">${x}</div>`).join('');
+  for(let i=0;i<startDay;i++) html+=`<div class="day other-month"></div>`;
+  const events=window._evData||[];
+  for(let day=1;day<=last.getDate();day++){
+    const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday=dateStr===today();
+    const dayEvents=events.filter(e=>e.event_date<=dateStr&&(!e.end_date||e.end_date>=dateStr));
+    html+=`<div class="day${isToday?' today':''}">
+      <b style="${isToday?'color:var(--blue)':''}">${day}</b>
+      ${dayEvents.map(e=>`<div class="event ${e.is_holiday?'holiday':e.event_type==='cie'?'cie':e.event_type==='see'?'see':''}">${esc(e.title.slice(0,25))}${e.title.length>25?'…':''}</div>`).join('')}
+    </div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+function prevCalMonth(){window._calDate.setMonth(window._calDate.getMonth()-1);renderCalGrid()}
+function nextCalMonth(){window._calDate.setMonth(window._calDate.getMonth()+1);renderCalGrid()}
+
+async function renderStudentActivity(c){
+  c.innerHTML=`<div class="grid g2">
+    <div class="card"><h3>Add Activity / Certificate</h3>
+      <div class="field"><label>Activity / Event Name</label><input id="actName" placeholder="e.g. Smart India Hackathon"></div>
+      <div class="field"><label>Points Earned</label><input id="actPts" type="number" min="0" value="5"></div>
+      <div class="field"><label>Date</label><input id="actDate" type="date" value="${today()}"></div>
+      <div class="field"><label>Certificate Upload (.pdf, .jpg, .png)</label><input type="file" id="actFile" accept=".pdf,.png,.jpg,.jpeg"></div>
+      <button class="btn primary" onclick="addActivity()">Save Activity</button>
+    </div>
+    <div class="card" id="actList"><h3>My Activity Record</h3><div class="muted">Loading…</div></div>
+  </div>`;
+  loadActivities();
+}
+
+async function loadActivities(){
+  const r=await api('/api/student/activity');
+  const el=document.getElementById('actList');
+  if(!el) return;
+  if(!r.ok){el.innerHTML='<h3>My Activity Record</h3><div class="muted">Could not load.</div>';return}
+  el.innerHTML=`<h3>My Activity Record · <span style="color:var(--blue)">${r.data.total} pts</span></h3>`+
+    (r.data.activities.length?r.data.activities.map(a=>`<div class="sub-row"><div class="row">
+      <div><b>${esc(a.activity_name)}</b><div style="font-size:12px;color:var(--muted)">${fmt(a.activity_date)}</div></div>
+      <span class="badge good">+${a.points} pts</span></div>
+      <button class="btn sm danger" style="margin-top:6px" onclick="removeActivity(${a.activity_id})">Remove</button>
+    </div>`).join(''):'<div class="muted">No activities saved yet. Add your extracurricular achievements above!</div>');
+}
+
+async function addActivity(){
+  const fd=new FormData();
+  fd.append('activity_name',document.getElementById('actName').value.trim());
+  fd.append('points',document.getElementById('actPts').value||0);
+  fd.append('activity_date',document.getElementById('actDate').value);
+  const f=document.getElementById('actFile').files[0];
+  if(f) fd.append('certificate',f);
+  if(!document.getElementById('actName').value.trim()){toast('Enter an activity name.');return}
+  const r=await api('/api/student/activity','POST',fd,true);
+  if(r.ok){toast('Activity saved!');document.getElementById('actName').value='';loadActivities()}
+  else toast(r.data.error||'Failed.');
+}
+
+async function removeActivity(id){
+  if(!confirm('Remove this activity?')) return;
+  const r=await api(`/api/student/activity/${id}`,'DELETE');
+  if(r.ok){toast('Removed.');loadActivities()} else toast('Failed.');
+}
+
+async function renderAnnouncements(c){
+  c.innerHTML=`<div class="card" id="annList"><h3>Announcements</h3><div class="muted">Loading…</div></div>`;
+  const r=await api('/api/announcements');
+  const el=document.getElementById('annList');
+  if(!r.ok){el.innerHTML='<h3>Announcements</h3><div class="muted">Could not load.</div>';return}
+  el.innerHTML='<h3>Announcements</h3>'+(r.data.length
+    ?r.data.map(a=>`<div class="notice" style="border-left-color:${a.is_pinned?'var(--amber)':'var(--blue)'}">
+      ${a.is_pinned?'📌 ':''}<b>${esc(a.title)}</b>
+      <small>${esc(a.body)}</small>
+      <small style="display:block;margin-top:4px;color:var(--muted)">Posted by ${esc(a.posted_by)} · ${fmt(a.posted_at)}</small>
+    </div>`).join('')
+    :'<div class="muted">No announcements at this time.</div>');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ── TEACHER VIEWS ──
+// ═══════════════════════════════════════════════════════════════
+async function renderTeacherDashboard(c){
+  c.innerHTML=`<div class="grid g3" id="tchMetrics"><div class="card"><div class="metric">—</div></div></div>
+  <div style="margin-top:16px" class="card" id="tchClsList"><h3>My Classes</h3><div class="muted">Loading…</div></div>`;
+  const r=await api('/api/teacher/dashboard');
+  if(!r.ok) return;
+  const d=r.data;
+  document.getElementById('tchMetrics').innerHTML=`
+    <div class="card"><span class="metric-icon">🏫</span><div class="metric">${d.classes.length}</div><div class="metric-label">Classes Assigned</div></div>
+    <div class="card"><span class="metric-icon">📥</span><div class="metric">${d.pending_evaluations}</div><div class="metric-label">Pending Evaluations</div></div>
+    <div class="card"><span class="metric-icon">▣</span><div class="metric">${d.active_assignments}</div><div class="metric-label">Active Assignments</div></div>`;
+  const cl=document.getElementById('tchClsList');
+  cl.innerHTML='<h3>My Classes & Subjects</h3>'+
+    (d.classes.length?`<div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Section</th><th>Course Code</th><th>Subject</th><th>Category</th><th>Students</th></tr></thead>
+      <tbody>${d.classes.map(cls=>`<tr>
+        <td><span class="badge">${esc(cls.section_id)}</span></td>
+        <td><code style="font-size:12px">${esc(cls.course_code)}</code></td>
+        <td>${esc(cls.course_title)}</td>
+        <td><span class="badge ${cls.category==='BS'?'warn':''}">${esc(cls.category)}</span></td>
+        <td>${cls.strength}</td>
+      </tr>`).join('')}</tbody></table></div>`
+    :'<div class="muted">No classes assigned yet. Contact admin to set up allocations.</div>');
+}
+
+async function renderTeacherClasses(c){
+  c.innerHTML=`<div class="card" id="tcList"><h3>My Classes & Subjects</h3><div class="muted">Loading…</div></div>`;
+  const r=await api('/api/teacher/my-classes');
+  const el=document.getElementById('tcList');
+  if(!r.ok||!r.data.length){el.innerHTML='<h3>My Classes</h3><div class="muted">No classes assigned.</div>';return}
+  el.innerHTML='<h3>My Classes & Subjects</h3>'+
+    `<div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Section</th><th>Course Code</th><th>Subject</th><th>Category</th><th>Credits</th><th>Students</th><th>Action</th></tr></thead>
+      <tbody>${r.data.map(cls=>`<tr>
+        <td><span class="badge">${esc(cls.section_id)}</span></td>
+        <td><code style="font-size:12px">${esc(cls.course_code)}</code></td>
+        <td><b>${esc(cls.course_title)}</b></td>
+        <td>${esc(cls.category)}</td><td>${cls.credits}</td><td>${cls.strength}</td>
+        <td><button class="btn sm" onclick="viewSectionStudents('${esc(cls.section_id)}','${esc(cls.course_title)}')">View Students</button></td>
+      </tr>`).join('')}</tbody></table></div>`;
+}
+
+async function viewSectionStudents(sec, course){
+  const r=await api(`/api/teacher/students/${sec}`);
+  if(!r.ok){toast(r.data.error||'Could not load.');return}
+  openModal(`<h3>Section ${esc(sec)} – Students</h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${r.data.length} students enrolled</div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>USN</th><th>Name</th><th>Email</th></tr></thead>
+      <tbody>${r.data.map(s=>`<tr><td>${esc(s.usn)}</td><td>${esc(s.full_name)}</td><td>${esc(s.email)}</td></tr>`).join('')}</tbody>
+    </table></div>`,'700px');
+}
+
+async function renderTeacherAttendance(c){
+  const cr=await api('/api/teacher/my-classes');
+  const classes=cr.ok?cr.data:[];
+  if(!classes.length){c.innerHTML='<div class="card"><div class="muted">No classes assigned yet.</div></div>';return}
+
+  let selSec=classes[0].section_id, selCode=classes[0].course_code;
+
+  c.innerHTML=`<div class="card">
+    <h3>Mark Attendance</h3>
+    <div class="form-row">
+      <div class="field"><label>Section</label><select id="attSec" onchange="loadAttTeacher()">${[...new Set(classes.map(c=>c.section_id))].map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div>
+      <div class="field"><label>Course</label><select id="attCourse" onchange="loadAttTeacher()"></select></div>
+      <div class="field"><label>Date</label><input type="date" id="attDate" value="${today()}" onchange="loadAttTeacher()"></div>
+    </div>
+    <div id="attMarkList"><div class="muted">Select section and course above.</div></div>
+    <button class="btn primary" style="margin-top:14px" onclick="saveTeacherAtt()">Save Attendance</button>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Attendance Report</h3>
+    <div id="attReport"><div class="muted">Select section and course above to view report.</div></div>
+  </div>`;
+
+  function updateCourseDropdown(){
+    const sec=document.getElementById('attSec').value;
+    const filtered=classes.filter(c=>c.section_id===sec);
+    document.getElementById('attCourse').innerHTML=filtered.map(c=>`<option value="${c.course_code}">${c.course_title}</option>`).join('');
+  }
+  updateCourseDropdown();
+  document.getElementById('attSec').onchange=()=>{updateCourseDropdown();loadAttTeacher()};
+  window.loadAttTeacher=async()=>{
+    const sec=document.getElementById('attSec').value;
+    const code=document.getElementById('attCourse').value;
+    const date=document.getElementById('attDate').value;
+    const sr=await api(`/api/teacher/students/${sec}`);
+    if(!sr.ok) return;
+    const students=sr.data;
+    // Check already marked
+    const ar=await api(`/api/teacher/attendance/report?section_id=${sec}&course_code=${code}`);
+    const reportMap={};
+    if(ar.ok) for(const s of ar.data) reportMap[s.usn]={attended:s.attended,total:s.total_classes,pct:s.percentage};
+    document.getElementById('attMarkList').innerHTML=`
+      <div style="margin-bottom:10px"><button class="btn sm" onclick="markAllAtt('present')">Mark All Present</button>
+      <button class="btn sm" style="margin-left:6px" onclick="markAllAtt('absent')">Mark All Absent</button></div>
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>USN</th><th>Name</th><th>Status</th><th>Overall %</th></tr></thead>
+        <tbody id="attTbody">${students.map(s=>`<tr>
+          <td>${esc(s.usn)}</td><td>${esc(s.full_name)}</td>
+          <td><select class="att-sel" data-usn="${esc(s.usn)}" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)">
+            <option value="present">✅ Present</option>
+            <option value="absent">❌ Absent</option>
+            <option value="od">🏅 OD</option>
+            <option value="medical">🏥 Medical</option>
+          </select></td>
+          <td><span class="badge ${(reportMap[s.usn]?.pct||0)>=85?'good':'warn'}">${reportMap[s.usn]?.pct||0}%</span>
+            <span style="font-size:11px;color:var(--muted);margin-left:4px">${reportMap[s.usn]?.attended||0}/${reportMap[s.usn]?.total||0}</span></td>
+        </tr>`).join('')}</tbody></table></div>`;
+    // Load full report
+    if(ar.ok) document.getElementById('attReport').innerHTML=
+      `<div class="table-wrap"><table class="tbl"><thead><tr><th>USN</th><th>Name</th><th>Attended</th><th>Total</th><th>%</th><th>Status</th></tr></thead>
+      <tbody>${ar.data.map(s=>`<tr><td>${esc(s.usn)}</td><td>${esc(s.full_name)}</td><td>${s.attended}</td><td>${s.total_classes}</td>
+        <td><span class="badge ${s.percentage>=85?'good':'warn'}">${s.percentage}%</span></td>
+        <td>${s.percentage>=85?'<span class="badge good">Eligible</span>':'<span class="badge bad">Shortage</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  window.markAllAtt=(status)=>{document.querySelectorAll('.att-sel').forEach(s=>s.value=status)};
+  window.saveTeacherAtt=async()=>{
+    const sec=document.getElementById('attSec').value;
+    const code=document.getElementById('attCourse').value;
+    const date=document.getElementById('attDate').value;
+    const records=[...document.querySelectorAll('.att-sel')].map(s=>({usn:s.dataset.usn,status:s.value}));
+    const r=await api('/api/teacher/attendance/mark','POST',{section_id:sec,course_code:code,date,records});
+    if(r.ok){toast(`Attendance saved for ${records.length} students!`);loadAttTeacher()} else toast(r.data.error||'Failed.');
+  };
+  loadAttTeacher();
+}
+
+async function renderTeacherMarks(c){
+  const cr=await api('/api/teacher/my-classes');
+  const classes=cr.ok?cr.data:[];
+  if(!classes.length){c.innerHTML='<div class="card"><div class="muted">No classes assigned.</div></div>';return}
+
+  c.innerHTML=`<div class="card">
+    <h3>Marks Entry</h3>
+    <div class="form-row">
+      <div class="field"><label>Section</label><select id="mSec" onchange="loadMarkTeacher()">${[...new Set(classes.map(c=>c.section_id))].map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div>
+      <div class="field"><label>Course</label><select id="mCourse" onchange="loadMarkTeacher()"></select></div>
+      <div class="field"><label>Component</label><select id="mComp">
+        <option>CIE-1</option><option>CIE-2</option><option>AAT</option><option>LAB</option><option>ASSIGNMENT</option>
+      </select></div>
+      <div class="field"><label>Max Marks</label><input type="number" id="mMax" value="50" min="1"></div>
+    </div>
+    <div id="marksEntryArea"><div class="muted">Select section and course.</div></div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary" onclick="saveTeacherMarks(false)">Save Marks (Draft)</button>
+      <button class="btn success" onclick="saveTeacherMarks(true)">Save & Publish</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Published Marks View</h3><div id="marksViewArea"><div class="muted">Select above.</div></div></div>`;
+
+  function updateMCourse(){
+    const sec=document.getElementById('mSec').value;
+    const filtered=classes.filter(c=>c.section_id===sec);
+    document.getElementById('mCourse').innerHTML=filtered.map(c=>`<option value="${c.course_code}">${c.course_title}</option>`).join('');
+  }
+  updateMCourse();
+  document.getElementById('mSec').onchange=()=>{updateMCourse();loadMarkTeacher()};
+
+  window.loadMarkTeacher=async()=>{
+    const sec=document.getElementById('mSec').value;
+    const code=document.getElementById('mCourse').value;
+    const sr=await api(`/api/teacher/students/${sec}`);
+    if(!sr.ok) return;
+    document.getElementById('marksEntryArea').innerHTML=`
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>USN</th><th>Student Name</th><th>Marks</th></tr></thead>
+        <tbody>${sr.data.map(s=>`<tr><td>${esc(s.usn)}</td><td>${esc(s.full_name)}</td>
+          <td><input type="number" class="mk-inp" data-usn="${esc(s.usn)}" min="0" placeholder="—"
+            style="width:80px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></td></tr>`).join('')}</tbody>
+      </table></div>`;
+    // Load existing marks view
+    const mr=await api(`/api/teacher/marks/view?section_id=${sec}&course_code=${code}`);
+    if(mr.ok){
+      const byUSN={};
+      for(const m of mr.data){if(!byUSN[m.usn])byUSN[m.usn]={name:m.full_name,marks:[]};if(m.component)byUSN[m.usn].marks.push(m)}
+      const comps=[...new Set(mr.data.filter(x=>x.component).map(x=>x.component))];
+      document.getElementById('marksViewArea').innerHTML=`<div class="table-wrap"><table class="tbl">
+        <thead><tr><th>USN</th><th>Name</th>${comps.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${Object.entries(byUSN).map(([usn,{name,marks}])=>`<tr><td>${esc(usn)}</td><td>${esc(name)}</td>
+          ${comps.map(comp=>{const m=marks.find(x=>x.component===comp);return`<td>${m&&m.obtained_marks!==null?m.obtained_marks+'/'+(m.max_marks||50)+(m.published?'':' 📝'):'—'}</td>`}).join('')}
+        </tr>`).join('')}</tbody></table></div>`;
+    }
+  };
+
+  window.saveTeacherMarks=async(publish)=>{
+    const sec=document.getElementById('mSec').value;
+    const code=document.getElementById('mCourse').value;
+    const comp=document.getElementById('mComp').value;
+    const max=+document.getElementById('mMax').value||50;
+    const records=[...document.querySelectorAll('.mk-inp')].filter(i=>i.value!=='').map(i=>({usn:i.dataset.usn,obtained:+i.value}));
+    if(!records.length){toast('Enter at least one mark value.');return}
+    const r=await api('/api/teacher/marks/entry','POST',{section_id:sec,course_code:code,component:comp,max_marks:max,records,publish});
+    if(r.ok){toast(publish?'Marks saved and published to students!':'Marks saved as draft (not yet visible to students).');loadMarkTeacher()}
+    else toast(r.data.error||'Failed.');
+  };
+  loadMarkTeacher();
+}
+
+async function renderTeacherAssignments(c){
+  const cr=await api('/api/teacher/my-classes');
+  const classes=cr.ok?cr.data:[];
+
+  c.innerHTML=`<div class="card">
+    <h3>Create Assignment</h3>
+    <div class="form-row">
+      <div class="field"><label>Section</label><select id="asgSec">${[...new Set(classes.map(c=>c.section_id))].map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div>
+      <div class="field"><label>Course</label><select id="asgCourse"></select></div>
+      <div class="field"><label>Title</label><input id="asgTitle" placeholder="Assignment title"></div>
+      <div class="field"><label>Due Date</label><input type="date" id="asgDue"></div>
+      <div class="field"><label>Max Marks</label><input type="number" id="asgMax" value="10" min="1"></div>
+    </div>
+    <div class="field"><label>Description / Instructions</label><textarea id="asgDesc" placeholder="Describe the assignment…"></textarea></div>
+    <button class="btn primary" onclick="createAssignment()">Create Assignment</button>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>My Assignments</h3><div id="myAsgList"><div class="muted">Loading…</div></div></div>`;
+
+  function updateACourse(){
+    const sec=document.getElementById('asgSec').value;
+    const filtered=classes.filter(c=>c.section_id===sec);
+    document.getElementById('asgCourse').innerHTML=filtered.map(c=>`<option value="${c.course_code}">${c.course_title}</option>`).join('');
+  }
+  updateACourse();
+  document.getElementById('asgSec').onchange=updateACourse;
+  window.createAssignment=async()=>{
+    const data={
+      section_id:document.getElementById('asgSec').value,
+      course_code:document.getElementById('asgCourse').value,
+      title:document.getElementById('asgTitle').value.trim(),
+      description:document.getElementById('asgDesc').value,
+      due_date:document.getElementById('asgDue').value,
+      max_marks:+document.getElementById('asgMax').value||10
+    };
+    if(!data.title){toast('Title is required.');return}
+    const r=await api('/api/teacher/assignments','POST',data);
+    if(r.ok){toast('Assignment created!');document.getElementById('asgTitle').value='';document.getElementById('asgDesc').value='';loadMyAssignments()}
+    else toast(r.data.error||'Failed.');
+  };
+  async function loadMyAssignments(){
+    const r=await api('/api/teacher/assignments');
+    const el=document.getElementById('myAsgList');
+    if(!r.ok){el.innerHTML='<div class="muted">Could not load.</div>';return}
+    el.innerHTML=r.data.length?`<div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Section</th><th>Subject</th><th>Title</th><th>Due</th><th>Max</th><th>Submissions</th><th>Actions</th></tr></thead>
+      <tbody>${r.data.map(a=>`<tr>
+        <td><span class="badge">${esc(a.section_id)}</span></td>
+        <td>${esc(a.course_title)}</td><td>${esc(a.title)}</td>
+        <td>${a.due_date?fmt(a.due_date):'—'}</td><td>${a.max_marks}</td><td>${a.submission_count}</td>
+        <td><button class="btn sm" onclick="navigateTo('tch-submissions')">View Submissions</button></td>
+      </tr>`).join('')}</tbody></table></div>`
+    :'<div class="muted">No assignments created yet.</div>';
+  }
+  loadMyAssignments();
+}
+
+async function renderTeacherSubmissions(c){
+  const ar=await api('/api/teacher/assignments');
+  const asgns=ar.ok?ar.data:[];
+  if(!asgns.length){c.innerHTML='<div class="card"><div class="muted">No assignments created yet. Create assignments first.</div></div>';return}
+
+  c.innerHTML=`<div class="card">
+    <h3>Submission Evaluation</h3>
+    <div class="field" style="max-width:400px"><label>Select Assignment</label>
+      <select id="evalAsgn" onchange="loadSubmissions()">
+        ${asgns.map(a=>`<option value="${a.assignment_id}">[${a.section_id}] ${esc(a.title)} (${a.submission_count} sub.)</option>`).join('')}
+      </select></div>
+    <div id="subList"><div class="muted">Loading…</div></div>
+  </div>`;
+  window.loadSubmissions=async()=>{
+    const id=document.getElementById('evalAsgn').value;
+    const r=await api(`/api/teacher/assignments/${id}/submissions`);
+    if(!r.ok){document.getElementById('subList').innerHTML='<div class="muted">Could not load.</div>';return}
+    const all=r.data;
+    document.getElementById('subList').innerHTML=all.length?`<div class="table-wrap"><table class="tbl">
+      <thead><tr><th>USN</th><th>Name</th><th>Status</th><th>Submitted</th><th>File/Link</th><th>Marks</th><th>Feedback</th><th>Action</th></tr></thead>
+      <tbody>${all.map(s=>`<tr>
+        <td>${esc(s.usn)}</td><td>${esc(s.full_name)}</td>
+        <td>${s.submission_id?`<span class="badge status-${s.status||'submitted'}">${(s.status||'submitted').replace('_',' ')}</span>`:'<span class="badge bad">Not Submitted</span>'}</td>
+        <td>${s.submitted_at?fmt(s.submitted_at):'—'}</td>
+        <td style="font-size:12px">${s.file_path?`<a href="/api/uploads/file/${esc(s.file_path)}" target="_blank">📎 File</a>`:''}${s.link_url?`<a href="${esc(s.link_url)}" target="_blank">🔗 Link</a>`:''}${s.submission_text?'📝 Text':''}</td>
+        <td>${s.marks_obtained!==null&&s.marks_obtained!==undefined?s.marks_obtained:'—'}</td>
+        <td style="font-size:12px;max-width:150px">${s.feedback?esc(s.feedback).slice(0,60):''}</td>
+        <td>${s.submission_id?`<button class="btn sm primary" onclick="openEvalModal(${s.submission_id},'${esc(s.usn)}')">Evaluate</button>`:'—'}</td>
+      </tr>`).join('')}</tbody></table></div>`:'<div class="muted">No students in this section.</div>';
+  };
+  window.openEvalModal=(sid,usn)=>{
+    openModal(`<h3>Evaluate: ${usn}</h3>
+      <div class="field"><label>Marks Obtained</label><input type="number" id="evalMarks" min="0" placeholder="0"></div>
+      <div class="field"><label>Feedback</label><textarea id="evalFb" placeholder="Write feedback…"></textarea></div>
+      <button class="btn primary" style="width:100%" onclick="submitEval(${sid})">Save Evaluation</button>`);
+  };
+  window.submitEval=async(sid)=>{
+    const r=await api(`/api/teacher/submissions/${sid}/evaluate`,'POST',{marks_obtained:+document.getElementById('evalMarks').value,feedback:document.getElementById('evalFb').value});
+    if(r.ok){toast('Evaluation saved!');closeModal();loadSubmissions()} else toast('Failed.');
+  };
+  loadSubmissions();
+}
+
+async function renderTeacherResources(c){
+  c.innerHTML=`<div class="card"><h3>Upload Notes / PYQs</h3>
+    <div class="form-row">
+      <div class="field"><label>Course Code</label><input id="rCode" placeholder="e.g. 23CS3PCOOJ"></div>
+      <div class="field"><label>Title</label><input id="rTitle" placeholder="Unit 1 Notes"></div>
+      <div class="field"><label>Type</label><select id="rType"><option value="notes">Notes</option><option value="pyq">PYQ</option><option value="syllabus">Syllabus</option><option value="lab_manual">Lab Manual</option><option value="other">Other</option></select></div>
+      <div class="field"><label>Unit No. (optional)</label><input type="number" id="rUnit" min="1"></div>
+    </div>
+    <div class="field"><label>Topic Description</label><input id="rTopic" placeholder="Brief description…"></div>
+    <div class="field"><label>Upload PDF/DOCX</label><input type="file" id="rFile" accept=".pdf,.docx,.doc,.pptx,.xlsx"></div>
+    <div class="field"><label>Or External URL</label><input id="rUrl" placeholder="https://…"></div>
+    <button class="btn primary" onclick="uploadResource()">Upload Resource</button>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Resources for My Courses</h3><div id="resList"><div class="muted">Loading…</div></div></div>`;
+  async function loadResources(){
+    const r=await api('/api/teacher/resources');
+    const el=document.getElementById('resList');
+    if(!r.ok||!r.data.length){el.innerHTML='<div class="muted">No resources found.</div>';return}
+    el.innerHTML=`<div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Course</th><th>Title</th><th>Type</th><th>Unit</th><th>File/URL</th></tr></thead>
+      <tbody>${r.data.map(x=>`<tr>
+        <td><code style="font-size:12px">${esc(x.course_code)}</code></td>
+        <td>${esc(x.title)}</td>
+        <td><span class="badge">${esc(x.resource_type)}</span></td>
+        <td>${x.unit_number||'—'}</td>
+        <td>${x.file_path?`<a href="/api/resources/file/${esc(x.file_path)}" target="_blank">📄 Open</a>`:x.external_url?`<a href="${esc(x.external_url)}" target="_blank">🔗 Link</a>`:'—'}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+  }
+  window.uploadResource=async()=>{
+    const fd=new FormData();
+    fd.append('course_code',document.getElementById('rCode').value.trim());
+    fd.append('title',document.getElementById('rTitle').value.trim());
+    fd.append('resource_type',document.getElementById('rType').value);
+    fd.append('unit_number',document.getElementById('rUnit').value||'');
+    fd.append('topic',document.getElementById('rTopic').value);
+    fd.append('external_url',document.getElementById('rUrl').value);
+    const f=document.getElementById('rFile').files[0];
+    if(f) fd.append('file',f);
+    if(!document.getElementById('rTitle').value.trim()){toast('Title required.');return}
+    const r=await api('/api/teacher/resources','POST',fd,true);
+    if(r.ok){toast('Resource uploaded!');loadResources()} else toast(r.data.error||'Failed.');
+  };
+  loadResources();
+}
+
+async function renderTeacherAnnouncements(c){
+  c.innerHTML=`<div class="card"><h3>Post Announcement</h3>
+    <div class="field"><label>Title</label><input id="annTitle" placeholder="Announcement title"></div>
+    <div class="field"><label>Body</label><textarea id="annBody" placeholder="Announcement details…"></textarea></div>
+    <div class="form-row">
+      <div class="field"><label>Audience</label><select id="annAud"><option value="students">Students</option><option value="all">All</option><option value="section">Specific Section</option></select></div>
+      <div class="field"><label>Section (if specific)</label><input id="annSec" placeholder="e.g. 3A"></div>
+    </div>
+    <button class="btn primary" onclick="postTeacherAnn()">Post Announcement</button>
+  </div>
+  <div class="card" style="margin-top:16px" id="annViewList"><h3>All Announcements</h3><div class="muted">Loading…</div></div>`;
+  async function loadAnn(){
+    const r=await api('/api/announcements');
+    const el=document.getElementById('annViewList');
+    el.innerHTML='<h3>All Announcements</h3>'+(r.ok&&r.data.length
+      ?r.data.map(a=>`<div class="notice"><b>${a.is_pinned?'📌 ':''} ${esc(a.title)}</b><small>${esc(a.body)}</small><small style="display:block;margin-top:4px;color:var(--muted)">Posted by ${esc(a.posted_by)} · ${fmt(a.posted_at)} · Audience: ${esc(a.audience)}</small></div>`).join('')
+      :'<div class="muted">No announcements.</div>');
+  }
+  window.postTeacherAnn=async()=>{
+    const data={title:document.getElementById('annTitle').value.trim(),body:document.getElementById('annBody').value,audience:document.getElementById('annAud').value,target_section:document.getElementById('annSec').value};
+    if(!data.title){toast('Title required.');return}
+    const r=await api('/api/teacher/announcements','POST',data);
+    if(r.ok){toast('Announcement posted!');document.getElementById('annTitle').value='';document.getElementById('annBody').value='';loadAnn()} else toast('Failed.');
+  };
+  loadAnn();
+}
+
+async function renderTeacherTimetable(c){
+  c.innerHTML=`<div class="card" id="tchTT"><h3>My Timetable</h3><div class="muted">Loading…</div></div>`;
+  const r=await api('/api/teacher/timetable');
+  const el=document.getElementById('tchTT');
+  if(!r.ok||!r.data.length){el.innerHTML='<h3>My Timetable</h3><div class="notice"><b>No timetable entries found.</b><small>Please contact Admin to upload the timetable.</small></div>';return}
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const byDay={};
+  for(const slot of r.data){if(!byDay[slot.day_of_week])byDay[slot.day_of_week]=[];byDay[slot.day_of_week].push(slot)}
+  el.innerHTML='<h3>My Timetable</h3><div class="tt-grid">'+days.filter(d=>byDay[d]).map(d=>`
+    <div style="margin-bottom:14px"><div style="font-weight:800;margin-bottom:8px;color:var(--blue)">${d}</div>
+    ${byDay[d].map(s=>`<div class="tt-slot">
+      <div class="tt-time">${s.start_time.slice(0,5)}<br>–<br>${s.end_time.slice(0,5)}</div>
+      <div class="tt-info"><div class="tt-course">${esc(s.course_title||s.course_code||'—')}</div>
+        <div class="tt-meta">Section ${esc(s.section_id)} · ${esc(s.section_name||'')} · ${esc(s.room||'')} · <span class="badge">${esc(s.slot_type)}</span></div></div>
+    </div>`).join('')}</div>`).join('')+'</div>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ── ADMIN VIEWS ──
+// ═══════════════════════════════════════════════════════════════
+async function renderAdminDashboard(c){
+  c.innerHTML=`<div class="grid g4" id="admMetrics"><div class="card"><div class="metric">—</div></div></div>
+  <div style="margin-top:20px"><div class="section-head"><h2>Quick Actions</h2></div>
+  <div class="grid g3">
+    <button class="action-card" onclick="navigateTo('adm-students')"><div class="ac-icon">🎓</div><div class="ac-title">Manage Students</div><div class="ac-desc">Add, edit, activate or deactivate student accounts</div></button>
+    <button class="action-card" onclick="navigateTo('adm-teachers')"><div class="ac-icon">👨‍🏫</div><div class="ac-title">Manage Faculty</div><div class="ac-desc">Faculty directory and account management</div></button>
+    <button class="action-card" onclick="navigateTo('adm-allocations')"><div class="ac-icon">🔗</div><div class="ac-title">Course Allocations</div><div class="ac-desc">Assign teachers to courses and sections</div></button>
+    <button class="action-card" onclick="navigateTo('adm-calendar')"><div class="ac-icon">📅</div><div class="ac-title">Academic Calendar</div><div class="ac-desc">Manage events, holidays and exam schedules</div></button>
+    <button class="action-card" onclick="navigateTo('adm-announcements')"><div class="ac-icon">📢</div><div class="ac-title">Post Announcement</div><div class="ac-desc">Broadcast updates to students, teachers or all</div></button>
+    <button class="action-card" onclick="navigateTo('adm-timetable')"><div class="ac-icon">🕐</div><div class="ac-title">Timetable</div><div class="ac-desc">Upload and manage class timetable slots</div></button>
+  </div></div>
+  <div class="card" style="margin-top:16px"><h3>Upcoming Events</h3><div id="admEvList"><div class="muted">Loading…</div></div></div>`;
+
+  const r=await api('/api/admin/dashboard');
+  if(!r.ok) return;
+  const d=r.data.stats;
+  document.getElementById('admMetrics').innerHTML=`
+    <div class="card"><span class="metric-icon">🎓</span><div class="metric">${d.students}</div><div class="metric-label">Active Students</div></div>
+    <div class="card"><span class="metric-icon">👨‍🏫</span><div class="metric">${d.teachers}</div><div class="metric-label">Active Faculty</div></div>
+    <div class="card"><span class="metric-icon">📚</span><div class="metric">${d.courses}</div><div class="metric-label">Courses</div></div>
+    <div class="card"><span class="metric-icon">📥</span><div class="metric">${d.pending_evaluations}</div><div class="metric-label">Pending Evaluations</div></div>`;
+  document.getElementById('admEvList').innerHTML=r.data.upcoming_events.length
+    ?r.data.upcoming_events.map(e=>`<div class="deadline ${e.is_holiday?'done':e.event_type==='cie'?'soon':e.event_type==='see'?'urgent':''}">
+      <b>${esc(e.title)}</b> <span class="badge">${esc(e.event_type).toUpperCase()}</span>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px">${fmt(e.event_date)}${e.end_date&&e.end_date!==e.event_date?' – '+fmt(e.end_date):''}</div>
+    </div>`).join('')
+    :'<div class="muted">No upcoming events.</div>';
+}
+
+async function renderAdminStudents(c){
+  c.innerHTML=`<div class="card">
+    <div class="row" style="margin-bottom:16px">
+      <h3 style="margin:0">Student Management</h3>
+      <button class="btn primary" onclick="openAddStudentModal()">+ Add Student</button>
+    </div>
+    <div class="field" style="max-width:300px"><input id="stuSearch" placeholder="Search by name, USN or section…" oninput="filterStudents()"></div>
+    <div class="table-wrap" id="stuTableWrap"><div class="muted">Loading…</div></div>
+  </div>`;
+  window._stuAll=[];
+  const r=await api('/api/admin/students');
+  if(!r.ok) return;
+  window._stuAll=r.data;
+  renderStudentTable(r.data);
+  window.filterStudents=()=>{
+    const q=document.getElementById('stuSearch').value.toLowerCase();
+    renderStudentTable(window._stuAll.filter(s=>(s.usn+s.full_name+s.section_id).toLowerCase().includes(q)));
+  };
+}
+
+function renderStudentTable(data){
+  document.getElementById('stuTableWrap').innerHTML=data.length?`<div class="table-wrap"><table class="tbl">
+    <thead><tr><th>USN</th><th>Name</th><th>Section</th><th>Email</th><th>Proctor</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>${data.map(s=>`<tr>
+      <td><code style="font-size:12px">${esc(s.usn)}</code></td>
+      <td>${esc(s.full_name)}</td>
+      <td><span class="badge">${esc(s.section_id)}</span></td>
+      <td style="font-size:12px">${esc(s.email)}</td>
+      <td style="font-size:12px">${esc(s.proctor_id||'—')}</td>
+      <td><span class="badge ${s.account_status==='Active'?'good':'bad'}">${esc(s.account_status)}</span></td>
+      <td>
+        <button class="btn sm" onclick="toggleStudentStatus('${esc(s.usn)}','${esc(s.account_status)}')">${s.account_status==='Active'?'Deactivate':'Activate'}</button>
+        <button class="btn sm" style="margin-left:4px" onclick="editStudentModal('${esc(s.usn)}','${esc(s.full_name)}','${esc(s.section_id)}')">Edit</button>
+      </td>
+    </tr>`).join('')}</tbody></table></div>`
+  :'<div class="muted">No students found.</div>';
+}
+
+function openAddStudentModal(){
+  openModal(`<h3>Add New Student</h3>
+    <div class="form-row">
+      <div class="field"><label>USN *</label><input id="nUSN" placeholder="1BM24CS056"></div>
+      <div class="field"><label>Full Name *</label><input id="nName" placeholder="Student Name"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>College Email *</label><input id="nEmail" placeholder="name.cs24@bmsce.ac.in"></div>
+      <div class="field"><label>Section *</label><select id="nSec"><option>3A</option><option>3B</option><option>3C</option><option>3D</option><option>3E</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Phone</label><input id="nPhone" placeholder="9876543210"></div>
+      <div class="field"><label>Proctor ID</label><input id="nProctor" placeholder="FAC002"></div>
+    </div>
+    <div class="field"><label>Temporary Password</label><input id="nPw" value="Student@123"></div>
+    <button class="btn primary" style="width:100%" onclick="addStudent()">Add Student</button>`,'600px');
+}
+
+async function addStudent(){
+  const data={usn:document.getElementById('nUSN').value.trim().toUpperCase(),full_name:document.getElementById('nName').value.trim(),email:document.getElementById('nEmail').value.trim().toLowerCase(),section_id:document.getElementById('nSec').value,phone:document.getElementById('nPhone').value,proctor_id:document.getElementById('nProctor').value,password:document.getElementById('nPw').value};
+  if(!data.usn||!data.full_name||!data.email){toast('USN, name and email are required.');return}
+  const r=await api('/api/admin/students','POST',data);
+  if(r.ok){toast(`Student ${data.usn} added successfully!`);closeModal();renderAdminStudents(document.getElementById('viewContainer'))}
+  else toast(r.data.error||'Failed to add student.');
+}
+
+function editStudentModal(usn, name, section){
+  openModal(`<h3>Edit Student: ${esc(usn)}</h3>
+    <div class="field"><label>Full Name</label><input id="eStName" value="${esc(name)}"></div>
+    <div class="field"><label>Section</label><select id="eStSec"><option${section==='3A'?' selected':''}>3A</option><option${section==='3B'?' selected':''}>3B</option><option${section==='3C'?' selected':''}>3C</option><option${section==='3D'?' selected':''}>3D</option><option${section==='3E'?' selected':''}>3E</option></select></div>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="saveStudentEdit('${esc(usn)}')">Save Changes</button>`);
+}
+async function saveStudentEdit(usn){
+  const r=await api(`/api/admin/students/${usn}`,'PUT',{full_name:document.getElementById('eStName').value,section_id:document.getElementById('eStSec').value});
+  if(r.ok){toast('Student updated!');closeModal();renderAdminStudents(document.getElementById('viewContainer'))} else toast('Failed.');
+}
+async function toggleStudentStatus(usn, status){
+  const newStatus=status==='Active'?'Inactive':'Active';
+  const r=await api(`/api/admin/students/${usn}`,'PUT',{account_status:newStatus});
+  if(r.ok){toast(`Student ${newStatus}.`);renderAdminStudents(document.getElementById('viewContainer'))} else toast('Failed.');
+}
+
+async function renderAdminTeachers(c){
+  c.innerHTML=`<div class="card">
+    <div class="row" style="margin-bottom:16px">
+      <h3 style="margin:0">Faculty Management</h3>
+      <button class="btn primary" onclick="openAddTeacherModal()">+ Add Faculty</button>
+    </div>
+    <div class="table-wrap" id="tchTableWrap"><div class="muted">Loading…</div></div>
+  </div>`;
+  async function loadTeachers(){
+    const r=await api('/api/admin/teachers');
+    document.getElementById('tchTableWrap').innerHTML=r.ok&&r.data.length?`<table class="tbl">
+      <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Dept</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${r.data.map(t=>`<tr>
+        <td><code style="font-size:12px">${esc(t.teacher_id)}</code></td>
+        <td><b>${esc(t.full_name)}</b></td>
+        <td style="font-size:12px">${esc(t.designation)}</td>
+        <td>${esc(t.department)}</td>
+        <td style="font-size:12px">${esc(t.email)}</td>
+        <td><span class="badge ${t.is_active?'good':'bad'}">${t.is_active?'Active':'Inactive'}</span></td>
+        <td><button class="btn sm" onclick="toggleTeacher('${esc(t.teacher_id)}',${t.is_active})">${t.is_active?'Deactivate':'Activate'}</button></td>
+      </tr>`).join('')}</tbody></table>`:'<div class="muted">No faculty found.</div>';
+  }
+  window.openAddTeacherModal=()=>openModal(`<h3>Add Faculty</h3>
+    <div class="form-row">
+      <div class="field"><label>Faculty ID *</label><input id="fID" placeholder="FAC015"></div>
+      <div class="field"><label>Full Name *</label><input id="fName" placeholder="Dr. / Prof. …"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Email *</label><input id="fEmail" placeholder="…@bmsce.ac.in"></div>
+      <div class="field"><label>Department</label><input id="fDept" value="CSE"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Designation</label><input id="fDesig" placeholder="Assistant Professor"></div>
+      <div class="field"><label>Phone</label><input id="fPhone" placeholder="9845011015"></div>
+    </div>
+    <div class="field"><label>Temporary Password</label><input id="fPw" value="Teacher@123"></div>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="addFaculty()">Add Faculty</button>`,'600px');
+  window.addFaculty=async()=>{
+    const data={teacher_id:document.getElementById('fID').value.trim().toUpperCase(),full_name:document.getElementById('fName').value.trim(),email:document.getElementById('fEmail').value.trim().toLowerCase(),department:document.getElementById('fDept').value,designation:document.getElementById('fDesig').value,phone:document.getElementById('fPhone').value,password:document.getElementById('fPw').value};
+    const r=await api('/api/admin/teachers','POST',data);
+    if(r.ok){toast('Faculty added!');closeModal();loadTeachers()} else toast(r.data.error||'Failed.');
+  };
+  window.toggleTeacher=async(id,active)=>{
+    const r=await api(`/api/admin/teachers/${id}`,'PUT',{is_active:active?0:1});
+    if(r.ok){toast('Updated.');loadTeachers()} else toast('Failed.');
+  };
+  loadTeachers();
+}
+
+async function renderAdminAllocations(c){
+  c.innerHTML=`<div class="card">
+    <div class="row" style="margin-bottom:16px">
+      <h3 style="margin:0">Course Allocations</h3>
+      <button class="btn primary" onclick="openAddAllocModal()">+ Add Allocation</button>
+    </div>
+    <div class="table-wrap" id="allocTable"><div class="muted">Loading…</div></div>
+  </div>`;
+  async function loadAlloc(){
+    const r=await api('/api/admin/allocations');
+    document.getElementById('allocTable').innerHTML=r.ok&&r.data.length?`<table class="tbl">
+      <thead><tr><th>Section</th><th>Course Code</th><th>Subject</th><th>Faculty</th><th>Credits</th></tr></thead>
+      <tbody>${r.data.map(a=>`<tr>
+        <td><span class="badge">${esc(a.section_id)}</span></td>
+        <td><code style="font-size:12px">${esc(a.course_code)}</code></td>
+        <td>${esc(a.course_title)}</td>
+        <td>${esc(a.teacher_name)} <span style="font-size:11px;color:var(--muted)">(${esc(a.teacher_id)})</span></td>
+        <td>${a.credits||'—'}</td>
+      </tr>`).join('')}</tbody></table>`:'<div class="muted">No allocations found.</div>';
+  }
+  const [cr,tr]=await Promise.all([api('/api/courses'),api('/api/admin/teachers')]);
+  const courses=cr.ok?cr.data:[];const teachers=tr.ok?tr.data:[];
+  window.openAddAllocModal=()=>openModal(`<h3>Add Course Allocation</h3>
+    <div class="field"><label>Section</label><select id="alSec"><option>3A</option><option>3B</option><option>3C</option><option>3D</option><option>3E</option></select></div>
+    <div class="field"><label>Course</label><select id="alCode">${courses.map(c=>`<option value="${c.course_code}">${esc(c.course_code)} – ${esc(c.course_title)}</option>`).join('')}</select></div>
+    <div class="field"><label>Faculty</label><select id="alTeach">${teachers.map(t=>`<option value="${t.teacher_id}">${esc(t.teacher_id)} – ${esc(t.full_name)}</option>`).join('')}</select></div>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="saveAlloc()">Save Allocation</button>`);
+  window.saveAlloc=async()=>{
+    const r=await api('/api/admin/allocations','POST',{section_id:document.getElementById('alSec').value,course_code:document.getElementById('alCode').value,teacher_id:document.getElementById('alTeach').value});
+    if(r.ok){toast('Allocation saved!');closeModal();loadAlloc()} else toast('Failed.');
+  };
+  loadAlloc();
+}
+
+async function renderAdminCourses(c){
+  c.innerHTML=`<div class="card" style="margin-bottom:20px">
+    <div class="row" style="margin-bottom:12px">
+      <h3 style="margin:0">Departments &amp; Active Semesters</h3>
+      <span class="badge good">Active: CSE • Sem III (AY 2026–27)</span>
+    </div>
+    <div class="table-wrap" id="deptTable"><div class="muted">Loading…</div></div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:16px">
+      <h3 style="margin:0">Course Management – CSE Sem III</h3>
+      <button class="btn primary" onclick="openAddCourseModal()">+ Add Course</button>
+    </div>
+    <div class="table-wrap" id="courseTable"><div class="muted">Loading…</div></div>
+  </div>`;
+  async function loadDepts(){
+    const r=await api('/api/admin/departments');
+    document.getElementById('deptTable').innerHTML=r.ok&&r.data.length?`<table class="tbl">
+      <thead><tr><th>Code</th><th>Department</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${r.data.map(d=>`<tr>
+        <td><code>${esc(d.id)}</code></td>
+        <td><b>${esc(d.name)}</b></td>
+        <td>${d.is_active?'<span class="badge good">Active</span>':'<span class="badge warn">Inactive</span>'}</td>
+        <td><button class="btn sm" onclick="toggleDept('${esc(d.id)}')">${d.is_active?'Deactivate':'Activate'}</button></td>
+      </tr>`).join('')}</tbody></table>`:'<div class="muted">No departments.</div>';
+  }
+  window.toggleDept=async(id)=>{
+    const r=await api(`/api/admin/departments/${id}/toggle`,'POST',{});
+    if(r.ok){toast(`Department ${id} updated.`);loadDepts();}
+  };
+  loadDepts();
+  async function loadCourses(){
+    const r=await api('/api/courses');
+    document.getElementById('courseTable').innerHTML=r.ok&&r.data.length?`<table class="tbl">
+      <thead><tr><th>Code</th><th>Title</th><th>Category</th><th>L-T-P</th><th>Credits</th><th>Hrs/Wk</th><th>Elective?</th></tr></thead>
+      <tbody>${r.data.map(c=>`<tr>
+        <td><code style="font-size:12px">${esc(c.course_code)}</code></td>
+        <td><b>${esc(c.course_title)}</b></td>
+        <td><span class="badge ${c.category==='BS'?'warn':c.category==='PC-1'||c.category==='PC-2'||c.category==='PC-3'||c.category==='PC-4'||c.category==='PC-5'?'':'good'}">${esc(c.category)}</span></td>
+        <td>${esc(c.ltp)}</td><td>${c.credits}</td><td>${c.hours_per_week}</td>
+        <td>${c.is_elective?'<span class="badge warn">Yes</span>':'No'}</td>
+      </tr>`).join('')}</tbody></table>`:'<div class="muted">No courses.</div>';
+  }
+  window.openAddCourseModal=()=>openModal(`<h3>Add Course</h3>
+    <div class="form-row">
+      <div class="field"><label>Course Code *</label><input id="cCode" placeholder="23CS3PCXXX"></div>
+      <div class="field"><label>Course Title *</label><input id="cTitle" placeholder="Subject Name"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Category</label><input id="cCat" placeholder="PC-1, BS, AE/SDC…"></div>
+      <div class="field"><label>L-T-P</label><input id="cLTP" placeholder="3-0-1"></div>
+      <div class="field"><label>Credits</label><input type="number" id="cCred" value="3" min="0"></div>
+      <div class="field"><label>Hours/Week</label><input type="number" id="cHrs" value="3" min="0"></div>
+    </div>
+    <div class="field"><label>Elective?</label><select id="cElec"><option value="0">No</option><option value="1">Yes</option></select></div>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="addCourse()">Add Course</button>`,'600px');
+  window.addCourse=async()=>{
+    const r=await api('/api/admin/courses','POST',{course_code:document.getElementById('cCode').value.trim(),course_title:document.getElementById('cTitle').value.trim(),category:document.getElementById('cCat').value,ltp:document.getElementById('cLTP').value,credits:+document.getElementById('cCred').value,hours_per_week:+document.getElementById('cHrs').value,is_elective:+document.getElementById('cElec').value});
+    if(r.ok){toast('Course added!');closeModal();loadCourses()} else toast('Failed.');
+  };
+  loadCourses();
+}
+
+async function renderAdminTimetable(c){
+  c.innerHTML=`<div class="card">
+    <h3>Timetable Management</h3>
+    <div class="notice"><b>📋 Note:</b><small>Timetable PDFs for Cluster B, C, D have been uploaded. Add slots below by entering the data from those PDFs. No automatic import is available until backend parsing is integrated.</small></div>
+    <div style="margin-top:16px"><button class="btn primary" onclick="openAddSlotModal()">+ Add Timetable Slot</button></div>
+    <div class="field" style="max-width:200px;margin-top:12px"><label>Filter by Section</label><select id="ttSec" onchange="loadTT()"><option value="">All</option><option>3A</option><option>3B</option><option>3C</option><option>3D</option><option>3E</option></select></div>
+    <div class="table-wrap" id="ttTable" style="margin-top:14px"><div class="muted">Loading…</div></div>
+  </div>`;
+  const [cr,tr]=await Promise.all([api('/api/courses'),api('/api/admin/teachers')]);
+  const courses=cr.ok?cr.data:[];const teachers=tr.ok?tr.data:[];
+  async function loadTT(){
+    const sec=document.getElementById('ttSec').value;
+    const r=await api(`/api/timetable${sec?'?section_id='+sec:''}`);
+    document.getElementById('ttTable').innerHTML=r.ok&&r.data.length?`<table class="tbl">
+      <thead><tr><th>Section</th><th>Day</th><th>Time</th><th>Course</th><th>Faculty</th><th>Room</th><th>Type</th><th>Del</th></tr></thead>
+      <tbody>${r.data.map(s=>`<tr>
+        <td><span class="badge">${esc(s.section_id)}</span></td>
+        <td>${esc(s.day_of_week)}</td>
+        <td style="font-size:12px">${s.start_time.slice(0,5)}–${s.end_time.slice(0,5)}</td>
+        <td style="font-size:12px">${esc(s.course_title||s.course_code||'—')}</td>
+        <td style="font-size:12px">${esc(s.teacher_name||s.teacher_id||'—')}</td>
+        <td style="font-size:12px">${esc(s.room||'—')}</td>
+        <td><span class="badge">${esc(s.slot_type)}</span></td>
+        <td><button class="btn sm danger" onclick="delSlot(${s.timetable_id})">✕</button></td>
+      </tr>`).join('')}</tbody></table>`:'<div class="muted">No timetable entries. Add slots using the button above.</div>';
+  }
+  window.openAddSlotModal=()=>openModal(`<h3>Add Timetable Slot</h3>
+    <div class="form-row">
+      <div class="field"><label>Section *</label><select id="slSec"><option>3A</option><option>3B</option><option>3C</option><option>3D</option><option>3E</option></select></div>
+      <div class="field"><label>Day *</label><select id="slDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Start Time *</label><input type="time" id="slSt"></div>
+      <div class="field"><label>End Time *</label><input type="time" id="slEt"></div>
+    </div>
+    <div class="field"><label>Course</label><select id="slCourse"><option value="">— None (Break) —</option>${courses.map(c=>`<option value="${c.course_code}">${esc(c.course_code)} – ${esc(c.course_title)}</option>`).join('')}</select></div>
+    <div class="field"><label>Faculty</label><select id="slTeach"><option value="">— None —</option>${teachers.map(t=>`<option value="${t.teacher_id}">${esc(t.teacher_id)} – ${esc(t.full_name)}</option>`).join('')}</select></div>
+    <div class="form-row">
+      <div class="field"><label>Room</label><input id="slRoom" placeholder="PJ-301"></div>
+      <div class="field"><label>Type</label><select id="slType"><option value="lecture">Lecture</option><option value="lab">Lab</option><option value="tutorial">Tutorial</option><option value="break">Break</option></select></div>
+    </div>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="saveSlot()">Add Slot</button>`,'600px');
+  window.saveSlot=async()=>{
+    const r=await api('/api/admin/timetable','POST',{section_id:document.getElementById('slSec').value,day_of_week:document.getElementById('slDay').value,start_time:document.getElementById('slSt').value,end_time:document.getElementById('slEt').value,course_code:document.getElementById('slCourse').value||null,teacher_id:document.getElementById('slTeach').value||null,room:document.getElementById('slRoom').value,slot_type:document.getElementById('slType').value});
+    if(r.ok){toast('Slot added!');closeModal();loadTT()} else toast('Failed.');
+  };
+  window.delSlot=async(id)=>{if(!confirm('Delete this slot?'))return;const r=await api(`/api/admin/timetable/${id}`,'DELETE');if(r.ok){toast('Deleted.');loadTT()}};
+  loadTT();
+}
+
+async function renderAdminCalendar(c){
+  c.innerHTML=`<div class="card">
+    <div class="row" style="margin-bottom:16px">
+      <h3 style="margin:0">Academic Calendar Management</h3>
+      <button class="btn primary" onclick="openAddEventModal()">+ Add Event / Holiday</button>
+    </div>
+    <div class="table-wrap" id="evTable"><div class="muted">Loading…</div></div>
+  </div>`;
+  async function loadEvents(){
+    const r=await api('/api/events');
+    document.getElementById('evTable').innerHTML=r.ok&&r.data.length?`<table class="tbl">
+      <thead><tr><th>Date</th><th>End Date</th><th>Title</th><th>Type</th><th>Holiday?</th><th>Del</th></tr></thead>
+      <tbody>${r.data.map(e=>`<tr>
+        <td>${fmt(e.event_date)}</td>
+        <td>${e.end_date&&e.end_date!==e.event_date?fmt(e.end_date):'—'}</td>
+        <td><b>${esc(e.title)}</b>${e.description?`<div style="font-size:11px;color:var(--muted)">${esc(e.description).slice(0,80)}</div>`:''}</td>
+        <td><span class="badge ${e.event_type==='cie'?'warn':e.event_type==='see'?'bad':e.event_type==='holiday'?'good':''}">${esc(e.event_type).toUpperCase()}</span></td>
+        <td>${e.is_holiday?'🏖 Yes':'No'}</td>
+        <td><button class="btn sm danger" onclick="delEvent(${e.event_id})">✕</button></td>
+      </tr>`).join('')}</tbody></table>`:'<div class="muted">No events found.</div>';
+  }
+  window.openAddEventModal=()=>openModal(`<h3>Add Event / Holiday</h3>
+    <div class="field"><label>Title *</label><input id="evTitle" placeholder="e.g. Dasara Holiday, CIE-3"></div>
+    <div class="form-row">
+      <div class="field"><label>Start Date *</label><input type="date" id="evDate"></div>
+      <div class="field"><label>End Date</label><input type="date" id="evEnd"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Type</label><select id="evType"><option value="other">Other</option><option value="holiday">Holiday</option><option value="cie">CIE Exam</option><option value="see">SEE Exam</option><option value="college_event">College Event</option></select></div>
+      <div class="field"><label>Holiday?</label><select id="evIsHol"><option value="0">No</option><option value="1">Yes</option></select></div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="evDesc" placeholder="Optional details…"></textarea></div>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="saveEvent()">Save Event</button>`,'600px');
+  window.saveEvent=async()=>{
+    const r=await api('/api/events','POST',{title:document.getElementById('evTitle').value.trim(),event_date:document.getElementById('evDate').value,end_date:document.getElementById('evEnd').value||null,event_type:document.getElementById('evType').value,is_holiday:+document.getElementById('evIsHol').value,description:document.getElementById('evDesc').value});
+    if(r.ok){toast('Event added!');closeModal();loadEvents()} else toast('Failed.');
+  };
+  window.delEvent=async(id)=>{if(!confirm('Delete this event?'))return;const r=await api(`/api/events/${id}`,'DELETE');if(r.ok){toast('Deleted.');loadEvents()}};
+  loadEvents();
+}
+
+async function renderAdminAnnouncements(c){
+  c.innerHTML=`<div class="card">
+    <h3>Post Announcement</h3>
+    <div class="field"><label>Title *</label><input id="admAnnTitle" placeholder="Announcement title"></div>
+    <div class="field"><label>Body</label><textarea id="admAnnBody" placeholder="Announcement body…"></textarea></div>
+    <div class="form-row">
+      <div class="field"><label>Audience</label><select id="admAnnAud"><option value="all">All</option><option value="students">Students Only</option><option value="teachers">Teachers Only</option><option value="admin">Admin Only</option><option value="section">Specific Section</option></select></div>
+      <div class="field"><label>Section (if specific)</label><input id="admAnnSec" placeholder="e.g. 3A"></div>
+      <div class="field"><label>Pin?</label><select id="admAnnPin"><option value="0">No</option><option value="1">Yes – Pin to top</option></select></div>
+    </div>
+    <button class="btn primary" onclick="postAdminAnn()">Post Announcement</button>
+  </div>
+  <div class="card" style="margin-top:16px" id="admAnnList"><h3>All Announcements</h3><div class="muted">Loading…</div></div>`;
+  async function loadAnn(){
+    const r=await api('/api/announcements');
+    document.getElementById('admAnnList').innerHTML='<h3>All Announcements</h3>'+(r.ok&&r.data.length
+      ?r.data.map(a=>`<div class="notice" style="border-left-color:${a.is_pinned?'var(--amber)':'var(--blue)'}">
+        ${a.is_pinned?'📌 ':''}<b>${esc(a.title)}</b>
+        <small>${esc(a.body)}</small>
+        <small style="display:block;margin-top:4px;color:var(--muted)">By ${esc(a.posted_by)} · ${fmt(a.posted_at)} · ${esc(a.audience)}</small>
+        <button class="btn sm danger" style="margin-top:6px" onclick="delAnn(${a.announcement_id})">Delete</button>
+      </div>`).join('')
+      :'<div class="muted">No announcements.</div>');
+  }
+  window.postAdminAnn=async()=>{
+    const data={title:document.getElementById('admAnnTitle').value.trim(),body:document.getElementById('admAnnBody').value,audience:document.getElementById('admAnnAud').value,target_section:document.getElementById('admAnnSec').value,is_pinned:+document.getElementById('admAnnPin').value};
+    if(!data.title){toast('Title required.');return}
+    const r=await api('/api/announcements','POST',data);
+    if(r.ok){toast('Announcement posted!');document.getElementById('admAnnTitle').value='';document.getElementById('admAnnBody').value='';loadAnn()} else toast('Failed.');
+  };
+  window.delAnn=async(id)=>{const r=await api(`/api/announcements/${id}`,'DELETE');if(r.ok){toast('Deleted.');loadAnn()}};
+  loadAnn();
+}
+
+function renderAdminExam(c){
+  c.innerHTML=`<div class="card">
+    <h3>CIE-2 Timetable – CSE 3rd Semester (November 2026)</h3>
+    <div class="notice"><b>Source: Official CIE-2 Timetable, Dept. of CSE, BMSCE</b>
+    <small>Date: 19th, 20th and 21st of November 2026</small></div>
+    <div class="table-wrap" style="margin-top:14px"><table class="tbl">
+      <thead><tr><th>Date / Day</th><th>Slot</th><th>Course Code</th><th>Subject</th></tr></thead>
+      <tbody>
+        <tr><td>19/11/2026 (Thu)</td><td>08:00 AM – 09:30 AM</td><td>26CS3IPCOOP</td><td>Object Oriented Programming</td></tr>
+        <tr><td>19/11/2026 (Thu)</td><td>12:00 PM – 01:30 PM</td><td>26MA3BSDMS</td><td>Discrete Mathematics and Statistics</td></tr>
+        <tr><td>20/11/2026 (Fri)</td><td>08:00 AM – 09:30 AM</td><td>26CS3PCDLC</td><td>Digital Logic and Computer Organization</td></tr>
+        <tr><td>20/11/2026 (Fri)</td><td>12:00 PM – 01:30 PM</td><td>26CS3IPDBM</td><td>Database Management Systems</td></tr>
+        <tr><td>21/11/2026 (Sat)</td><td>10:00 AM – 11:30 AM</td><td>26CS3IPDST</td><td>Data Structures</td></tr>
+      </tbody></table></div>
+    <div class="notice" style="margin-top:16px;border-left-color:var(--amber)">
+      <b>⚠️ Note on Course Code Discrepancy</b>
+      <small>The CIE-2 timetable uses 2026-scheme codes (26CS3xxx) while the official syllabus and database use 2024-28 scheme codes (23CS3xxx). These refer to the same subjects. The Admin can update or align course codes from the Courses section. Please verify with the department before making changes.</small>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Publish CIE / SEE Schedule</h3>
+    <div class="notice"><b>Use the Academic Calendar section to publish CIE and SEE schedules as calendar events.</b><small>Go to Calendar → Add Event and select type "CIE Exam" or "SEE Exam".</small></div>
+    <button class="btn primary" style="margin-top:10px" onclick="navigateTo('adm-calendar')">Go to Calendar →</button>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+(async()=>{await checkSession()})();
+</script>
+</body>
+</html>

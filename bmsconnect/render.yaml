@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: bmsconnect-preview
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_ENV
+        value: production
+      - key: SEED_STUDENT_PASSWORD
+        sync: false
+      - key: SEED_TEACHER_PASSWORD
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+    # NOTE: Render's Free plan uses an ephemeral filesystem (SQLite resets on restart/redeploy).
+    # For persistent SQLite + uploads on a paid Starter plan, uncomment the disk block and DATA_DIR:
+    # - key: DATA_DIR
+    #   value: /var/data
+    # disk:
+    #   name: bmsconnect-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
