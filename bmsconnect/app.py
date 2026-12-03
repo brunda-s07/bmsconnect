@@ -177,6 +177,45 @@ def me():
 
     return jsonify({'authenticated': True, 'role': user['role'], 'profile': profile})
 
+@app.route('/api/student/change-password', methods=['POST'])
+@role_required('student')
+def student_change_password():
+    data = request.get_json() or {}
+
+    current_password = data.get('current_password', '')
+    new_password = data.get('new_password', '')
+    confirm_password = data.get('confirm_password', '')
+
+    if not current_password or not new_password or not confirm_password:
+        return jsonify({'error': 'All password fields are required.'}), 400
+
+    if new_password != confirm_password:
+        return jsonify({'error': 'New passwords do not match.'}), 400
+
+    if len(new_password) < 8:
+        return jsonify({'error': 'New password must be at least 8 characters.'}), 400
+
+    user = query(
+        'SELECT password_hash FROM users WHERE id=?',
+        (session['user_id'],),
+        one=True
+    )
+
+    if not user or not check_password_hash(user['password_hash'], current_password):
+        return jsonify({'error': 'Current password is incorrect.'}), 400
+
+    new_hash = generate_password_hash(new_password)
+
+    execute(
+        'UPDATE users SET password_hash=? WHERE id=?',
+        (new_hash, session['user_id'])
+    )
+
+    return jsonify({
+        'success': True,
+        'message': 'Password changed successfully.'
+    })
+
 # ──────────────────────────────────────────────
 # STUDENT routes
 # ──────────────────────────────────────────────
