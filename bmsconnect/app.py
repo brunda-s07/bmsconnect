@@ -1090,20 +1090,189 @@ def get_timetable():
                         ORDER BY tt.section_id''')
     return jsonify(rows2list(rows))
 
+# ── Section-wise timetable (student view + admin management) ──────────────
+TT_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+TT_TYPES = ('lecture', 'lab', 'tutorial', 'break', 'other')
+_TT_SELECT = '''SELECT tt.*, c.course_title, t.full_name AS teacher_name
+                   FROM timetable tt
+                   LEFT JOIN courses c ON c.course_code=tt.course_code
+                   LEFT JOIN teachers t ON t.teacher_id=tt.teacher_id'''
+_TT_ORDER = ''' ORDER BY CASE tt.day_of_week WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3
+                   WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 ELSE 7 END,
+                   COALESCE(tt.period_no, 99), tt.start_time'''
+
+def _tt_periods(section_id):
+    return rows2list(query('SELECT * FROM timetable_periods WHERE section_id=? ORDER BY seq', (section_id,)))
+
+def _tt_resync_times(conn, section_id):
+    """After period timings change, refresh start/end of every entry that is bound to a period."""
+    per = {r['period_no']: (r['start_time'], r['end_time']) for r in conn.execute(
+        'SELECT period_no,start_time,end_time FROM timetable_periods WHERE section_id=? AND is_break=0', (section_id,))}
+    for r in conn.execute('SELECT timetable_id,period_no,span FROM timetable WHERE section_id=? AND period_no IS NOT NULL',
+                          (section_id,)).fetchall():
+        last = r['period_no'] + (r['span'] or 1) - 1
+        if r['period_no'] in per and last in per:
+            conn.execute('UPDATE timetable SET start_time=?, end_time=? WHERE timetable_id=?',
+                         (per[r['period_no']][0], per[last][1], r['timetable_id']))
+
+def _tt_clean(data, section_id, exclude_id=None):
+    """Validate + normalise an admin slot payload. Returns (fields_dict, error_message)."""
+    day = data.get('day_of_week')
+    if day not in TT_DAYS:
+        return None, 'Invalid day.'
+    ctype = data.get('slot_type') or 'lecture'
+    if ctype not in TT_TYPES:
+        return None, 'Invalid slot type.'
+    if not query('SELECT 1 FROM sections WHERE section_id=?', (section_id,), one=True):
+        return None, 'Unknown section.'
+    course = (data.get('course_code') or '').strip() or None
+    if course and not query('SELECT 1 FROM courses WHERE course_code=?', (course,), one=True):
+        return None, 'Unknown course code.'
+    teacher = (data.get('teacher_id') or '').strip() or None
+    if teacher and not query('SELECT 1 FROM teachers WHERE teacher_id=?', (teacher,), one=True):
+        return None, 'Unknown faculty.'
+    if course and not teacher:      # default the faculty from the course allocation
+        a = query('SELECT teacher_id FROM course_allocations WHERE section_id=? AND course_code=?', (section_id, course), one=True)
+        teacher = a['teacher_id'] if a else None
+    f = {'section_id': section_id, 'day_of_week': day, 'course_code': course, 'teacher_id': teacher,
+         'slot_type': ctype, 'room': (data.get('room') or '').strip(),
+         'faculty_name': (data.get('faculty_name') or '').strip() or None,
+         'batch_info': (data.get('batch_info') or '').strip() or None,
+         'subject_code': (data.get('subject_code') or course or '').strip() or None}
+    title = None
+    if course:
+        title = query('SELECT course_title FROM courses WHERE course_code=?', (course,), one=True)['course_title']
+    f['subject_name'] = (data.get('subject_name') or '').strip() or title
+    short = (data.get('short_name') or '').strip()
+    if not short and f['subject_name']:
+        short = ''.join(w[0] for w in f['subject_name'].split() if w[0].isalpha()).upper()[:5]
+    f['short_name'] = short or None
+
+    pno = data.get('period_no')
+    if pno not in (None, ''):                       # period-bound slot (preferred)
+        try:
+            pno = int(pno); span = int(data.get('span') or 1)
+        except (TypeError, ValueError):
+            return None, 'Invalid period / span.'
+        per = {r['period_no']: r for r in query('SELECT * FROM timetable_periods WHERE section_id=? AND is_break=0', (section_id,))}
+        last = pno + span - 1
+        if span < 1 or pno not in per or last not in per:
+            return None, 'Period does not exist for this section.'
+        seqs = [per[n]['seq'] for n in range(pno, last + 1)]
+        if seqs != list(range(seqs[0], seqs[0] + span)):
+            return None, 'A slot cannot span across a break.'
+        for r in query('SELECT timetable_id, period_no, span FROM timetable WHERE section_id=? AND day_of_week=? AND period_no IS NOT NULL',
+                       (section_id, day)):
+            if exclude_id and r['timetable_id'] == exclude_id:
+                continue
+            if not (last < r['period_no'] or pno > r['period_no'] + (r['span'] or 1) - 1):
+                return None, 'This period is already occupied for that day.'
+        f.update(period_no=pno, span=span, start_time=per[pno]['start_time'], end_time=per[last]['end_time'])
+    else:                                           # legacy free-time slot
+        st, et = data.get('start_time'), data.get('end_time')
+        if not st or not et or st >= et:
+            return None, 'Provide a valid start and end time.'
+        f.update(period_no=None, span=1, start_time=st, end_time=et)
+    return f, None
+
+@app.route('/api/timetable/view', methods=['GET'])
+@login_required
+def timetable_view():
+    """Everything the Class Timetable screen needs for ONE section (selected or default)."""
+    sections = rows2list(query('''SELECT s.section_id, s.section_name, s.semester, s.batch, s.room_number,
+                                       s.department_id, d.name AS department_name,
+                                       (SELECT COUNT(*) FROM timetable t WHERE t.section_id=s.section_id) AS slots
+                                FROM sections s LEFT JOIN departments d ON d.id=s.department_id
+                                ORDER BY s.department_id, s.section_id'''))
+    default_sec = None
+    if session.get('role') == 'student':
+        st = query('SELECT section_id FROM students WHERE user_id=?', (session['user_id'],), one=True)
+        default_sec = st['section_id'] if st else None
+    ids = [x['section_id'] for x in sections]
+    sid = request.args.get('section_id') or default_sec or next((x['section_id'] for x in sections if x['slots']), None) or (ids[0] if ids else None)
+    if sid not in ids:
+        return jsonify({'error': 'Section not found'}), 404
+    entries = rows2list(query(_TT_SELECT + ' WHERE tt.section_id=?' + _TT_ORDER, (sid,)))
+    return jsonify({'section_id': sid, 'default_section': default_sec,
+                    'section': next(x for x in sections if x['section_id'] == sid),
+                    'sections': sections, 'periods': _tt_periods(sid), 'entries': entries,
+                    'days': TT_DAYS, 'can_edit': session.get('role') == 'admin'})
+
 @app.route('/api/admin/timetable', methods=['POST'])
 @role_required('admin')
 def admin_add_timetable_slot():
     data = request.get_json() or {}
-    execute('''INSERT INTO timetable (section_id,day_of_week,start_time,end_time,course_code,teacher_id,room,slot_type)
-               VALUES (?,?,?,?,?,?,?,?)''',
-            (data['section_id'], data['day_of_week'], data['start_time'], data['end_time'],
-             data.get('course_code'), data.get('teacher_id'), data.get('room',''), data.get('slot_type','lecture')))
+    if not data.get('section_id'):
+        return jsonify({'error': 'section_id is required'}), 400
+    f, err = _tt_clean(data, data['section_id'])
+    if err:
+        return jsonify({'error': err}), 409 if 'occupied' in err else 400
+    f['effective_from'] = data.get('effective_from') or None
+    cols = ','.join(f); marks = ','.join('?' * len(f))
+    new_id = execute(f'INSERT INTO timetable ({cols}) VALUES ({marks})', tuple(f.values()))
+    return jsonify({'success': True, 'timetable_id': new_id})
+
+@app.route('/api/admin/timetable/<int:tid>', methods=['PUT'])
+@role_required('admin')
+def admin_update_timetable_slot(tid):
+    cur = query('SELECT * FROM timetable WHERE timetable_id=?', (tid,), one=True)
+    if not cur:
+        return jsonify({'error': 'Slot not found'}), 404
+    data = request.get_json() or {}
+    f, err = _tt_clean(data, data.get('section_id') or cur['section_id'], exclude_id=tid)
+    if err:
+        return jsonify({'error': err}), 409 if 'occupied' in err else 400
+    sets = ','.join(f'{k}=?' for k in f)
+    execute(f'UPDATE timetable SET {sets} WHERE timetable_id=?', (*f.values(), tid))
     return jsonify({'success': True})
 
 @app.route('/api/admin/timetable/<int:tid>', methods=['DELETE'])
 @role_required('admin')
 def admin_delete_timetable_slot(tid):
     execute('DELETE FROM timetable WHERE timetable_id=?', (tid,))
+    return jsonify({'success': True})
+
+@app.route('/api/admin/timetable/<section_id>/periods', methods=['POST'])
+@role_required('admin')
+def admin_init_periods(section_id):
+    """Create the default period structure for a section that has none (e.g. a newly added section)."""
+    if not query('SELECT 1 FROM sections WHERE section_id=?', (section_id,), one=True):
+        return jsonify({'error': 'Unknown section'}), 404
+    from timetable_data import create_default_periods
+    conn = get_db()
+    try:
+        n = create_default_periods(conn, section_id)
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'success': True, 'created': n})
+
+@app.route('/api/admin/timetable/<section_id>/periods', methods=['PUT'])
+@role_required('admin')
+def admin_update_periods(section_id):
+    """Update period labels/timings for a section. Body: {periods:[{period_id,label,start_time,end_time}]}."""
+    items = (request.get_json() or {}).get('periods') or []
+    rows = {r['period_id']: r for r in query('SELECT * FROM timetable_periods WHERE section_id=?', (section_id,))}
+    if not rows:
+        return jsonify({'error': 'No periods defined for this section'}), 404
+    merged = []
+    for r in sorted(rows.values(), key=lambda r: r['seq']):
+        upd = next((i for i in items if i.get('period_id') == r['period_id']), {})
+        merged.append((r['period_id'], (upd.get('label') or r['label']).strip(),
+                       upd.get('start_time') or r['start_time'], upd.get('end_time') or r['end_time']))
+    prev_end = '00:00'
+    for pid, label, st, et in merged:
+        if not (len(st) == 5 and len(et) == 5) or st >= et or st < prev_end:
+            return jsonify({'error': f'Invalid timing for "{label}": times must be HH:MM, in order, and not overlap.'}), 400
+        prev_end = et
+    conn = get_db()
+    try:
+        for pid, label, st, et in merged:
+            conn.execute('UPDATE timetable_periods SET label=?, start_time=?, end_time=? WHERE period_id=?', (label, st, et, pid))
+        _tt_resync_times(conn, section_id)
+        conn.commit()
+    finally:
+        conn.close()
     return jsonify({'success': True})
 
 # -- Resources

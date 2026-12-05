@@ -8,6 +8,7 @@ used when the env vars are absent (never the production values).
 import sqlite3
 import os
 from werkzeug.security import generate_password_hash
+from timetable_data import ensure_timetable_schema, seed_sample_timetables
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # DATA_DIR mirrors app.py so the DB lands in the same place (persistent disk on Render).
@@ -484,9 +485,16 @@ def init_db():
     conn.executescript(SCHEMA)
     conn.commit()
 
+    # Additive timetable migration (safe on both fresh and existing databases)
+    ensure_timetable_schema(conn)
+
     # Check if already seeded
     already = conn.execute('SELECT COUNT(*) FROM users').fetchone()[0]
     if already > 0:
+        # Existing DB: only add timetables for sections that have none (never overwrites)
+        added = seed_sample_timetables(conn)
+        if added:
+            print(f"  🗓️  Sample timetables added for sections: {', '.join(added)}")
         print("  ℹ️  Database already seeded. Skipping.")
         conn.close()
         return
@@ -581,6 +589,10 @@ def init_db():
                      (title, body, aud, tsec, tcourse, pby, prole, pinned))
 
     conn.commit()
+
+    # Sample section-wise timetables (needs sections/courses/teachers/allocations above)
+    seed_sample_timetables(conn)
+
     conn.close()
     print("  ✅ Database seeded successfully!")
     print(f"  📍 DB file: {DB_PATH}")
