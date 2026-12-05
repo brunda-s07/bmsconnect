@@ -56,6 +56,28 @@ html.dark .modal-overlay{background:rgba(0,0,0,.7)}
 html.dark .login-card{background:#131c2e}
 html.dark .role-btn{background:#1e2a4a;border-color:#263247;color:var(--ink)}
 html.dark .role-btn.active{background:#2a3f7a;border-color:var(--blue);color:var(--blue)}
+/* Subject-code tabs (Notes & PYQs) + timetable day tabs — dark theme only.
+   Root cause: .tab-btn has a hard-coded #fff background and the dark theme only restyled .tab-btn.active,
+   so every non-selected tab stayed white (light text on white = invisible). Scoped to these tab groups so
+   no other button/card is affected; light-mode rules are not touched. */
+html.dark #notesTabs .tab-btn,html.dark .tt-tabs .tab-btn{background:#131c2e;color:#c9d3e8;border-color:#2b3956}
+html.dark #notesTabs .tab-btn:hover,html.dark .tt-tabs .tab-btn:hover{background:#1b2744;border-color:#4a5fb0;color:#dbe3ff}
+html.dark #notesTabs .tab-btn.active,html.dark .tt-tabs .tab-btn.active{background:#2a3f8f;border-color:#7b93ff;color:#fff;box-shadow:0 0 0 1px #7b93ff55,0 4px 14px #4568f533}
+html.dark #notesTabs .tab-btn:focus-visible,html.dark .tt-tabs .tab-btn:focus-visible{outline:2px solid #a08cff;outline-offset:2px}
+/* Class timetable – dark theme */
+html.dark table.ttx th{background:#1a2540;color:var(--blue);border-color:var(--line)}
+html.dark table.ttx td{border-color:var(--line)}
+html.dark table.ttx td.ttx-day{background:#16203a;color:var(--ink)}
+html.dark table.ttx td.ttx-brk{background:repeating-linear-gradient(135deg,#131c2e,#131c2e 8px,#17223a 8px,#17223a 16px);color:#8a97b3}
+html.dark .ttx-cell{background:hsl(var(--h) 40% 19%);border-color:hsl(var(--h) 35% 32%);color:hsl(var(--h) 85% 84%)}
+html.dark .ttx-cell:hover{box-shadow:0 5px 18px hsl(var(--h) 70% 55% / .28);border-color:hsl(var(--h) 55% 48%)}
+html.dark .ttx-cell .tag{background:hsl(var(--h) 40% 28%);color:hsl(var(--h) 85% 86%)}
+html.dark .ttx-cell.now{outline-color:#a08cff;box-shadow:0 0 0 4px #7b93ff2e}
+html.dark .ttx-cell.now .tag{background:#7b93ff;color:#0b1120}
+html.dark .ttx-edit .ttx-empty:hover{background:#1b2744;color:#c7d2ff}
+html.dark .ttx-mrow .t{background:#16203a;color:var(--blue)}
+html.dark .ttx-mrow.brk{background:#101828}
+html.dark .ttx-legend i{background:#1e2a4a;border-color:#7b93ff}
 
 /* ═══════════════════════════════════════════════════
    LAYOUT
@@ -701,6 +723,54 @@ html.dark table.tbl tbody tr:hover{background:#1a2540}
 .tt-info{padding:12px 14px}
 .tt-course{font-weight:800;font-size:14px}
 .tt-meta{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ── Class Timetable (Calendar section) ─────────────────────────────────── */
+.ttx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.ttx-head .field{min-width:260px;margin:0}
+.ttx-sub{font-size:12px;color:var(--muted)}
+.ttx-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table.ttx{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;font-size:12px;table-layout:fixed}
+table.ttx th{background:#edf1ff;color:var(--blue);padding:9px 6px;font-weight:800;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);line-height:1.25}
+table.ttx th small{display:block;font-weight:650;color:var(--muted);font-size:10.5px;white-space:nowrap}
+table.ttx th:last-child,table.ttx td:last-child{border-right:0}
+table.ttx tr:last-child td{border-bottom:0}
+table.ttx td{padding:5px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle;height:84px}
+table.ttx th.ttx-corner,table.ttx td.ttx-day{width:62px}
+table.ttx td.ttx-day{font-weight:850;text-align:center;background:#f4f6ff;color:var(--ink);font-size:12px}
+table.ttx td.ttx-day.today{color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+table.ttx th.ttx-brk,table.ttx td.ttx-brk{width:44px}
+table.ttx td.ttx-brk{background:repeating-linear-gradient(135deg,#f4f6ff,#f4f6ff 8px,#eef1fb 8px,#eef1fb 16px);color:var(--muted);font-weight:800;letter-spacing:3px;font-size:11px;writing-mode:vertical-rl;text-orientation:upright;text-align:center;padding:4px 0}
+.ttx-cell{height:100%;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:7px 9px;border-radius:10px;border:1px solid hsl(var(--h) 70% 86%);background:hsl(var(--h) 90% 95%);color:hsl(var(--h) 55% 27%);transition:transform .12s,box-shadow .15s;position:relative;text-align:left;width:100%;font:inherit}
+.ttx-cell:hover{transform:translateY(-1px);box-shadow:0 5px 16px hsl(var(--h) 70% 50% / .22)}
+.ttx-cell .n{font-weight:850;font-size:13px;line-height:1.2}
+.ttx-cell .c{font-size:10px;opacity:.75;letter-spacing:.2px}
+.ttx-cell .m{font-size:10.5px;opacity:.9;line-height:1.3}
+.ttx-cell.lab{border-style:dashed;border-width:1.5px}
+.ttx-cell.other{border-style:dotted}
+.ttx-cell .tag{position:absolute;top:5px;right:6px;font-size:9px;font-weight:850;letter-spacing:.5px;padding:1px 6px;border-radius:99px;background:hsl(var(--h) 60% 88%);color:hsl(var(--h) 55% 28%)}
+.ttx-cell.now{outline:2px solid var(--blue);outline-offset:1px;box-shadow:0 0 0 4px #4568f526}
+.ttx-cell.now .tag{background:var(--blue);color:#fff}
+.ttx-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:72px;color:var(--muted);opacity:.45;font-size:11px;border-radius:10px;width:100%;background:none;border:0}
+.ttx-edit .ttx-cell,.ttx-edit .ttx-empty{cursor:pointer}
+.ttx-edit .ttx-empty:hover{opacity:1;background:#f4f6ff;color:var(--blue)}
+/* mobile list view */
+.ttx-mobile{display:none}
+.ttx-mrow{display:grid;grid-template-columns:78px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.ttx-mrow .t{background:#f4f6ff;color:var(--blue);font-weight:800;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 4px;line-height:1.3}
+.ttx-mrow .b{padding:8px 10px}
+.ttx-mrow.brk{border-style:dashed;background:#fafbff}
+.ttx-mrow.brk .b{color:var(--muted);font-weight:750;font-size:12px;display:flex;align-items:center}
+.ttx-mrow .ttx-cell{min-height:0}
+.ttx-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px;align-items:center}
+.ttx-legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-right:5px;border:1.5px solid var(--blue);background:#edf1ff}
+.ttx-legend i.dash{border-style:dashed}
+.ttx-legend i.dot{border-style:dotted}
+.ttx-sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:hsl(var(--h) 75% 55%)}
+@media(max-width:760px){
+  .ttx-wrap{display:none}
+  .ttx-mobile{display:block}
+  .ttx-head .field{min-width:100%}
+}
 
 /* Admin quick-action cards */
 .action-card{border-radius:16px;padding:20px;cursor:pointer;border:1px solid var(--line);background:#fff;text-align:left;transition:box-shadow .2s,transform .15s}
@@ -1473,7 +1543,193 @@ async function renderStudentNotes(c){
   renderNotes(sel);
 }
 
+// ═══════════════════════════════════════════════════════════════
+// CLASS TIMETABLE – shared renderer (student Calendar tab + admin editor)
+// Data comes from GET /api/timetable/view; nothing is hardcoded here.
+// ═══════════════════════════════════════════════════════════════
+const TTX_PALETTE=[228,262,196,158,30,330,8,284,48,176];              // blue/purple-led hues
+const TTX_CORE=['23CS3PCDST','23MA3BSSDM','23CS3PCOOJ','23CS3PCLOD','23CS3PCDBM','23CS3ESCOA','23CS3PCUSP'];
+function ttKey(e){return e.subject_code||e.short_name||e.subject_name||'x'}
+function ttHues(entries){
+  const keys=[...new Set(entries.map(ttKey))], m={};
+  TTX_CORE.forEach((k,i)=>{m[k]=TTX_PALETTE[i]});
+  keys.filter(k=>!(k in m)).sort().forEach((k,i)=>{m[k]=TTX_PALETTE[(TTX_CORE.length+i)%TTX_PALETTE.length]});
+  return m;
+}
+function ttT(t){return String(t||'').slice(0,5).replace(/^0/,'')}               // 08:00 -> 8:00
+function ttRange(a,b){return ttT(a)+'–'+ttT(b)}
+function ttNow(){
+  const d=new Date(), names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  return {day:names[d.getDay()], time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+}
+function ttIsNow(e,now){return e.day_of_week===now.day && now.time>=String(e.start_time).slice(0,5) && now.time<String(e.end_time).slice(0,5)}
+
+function ttCellHtml(e,hues,opts){
+  const now=opts.highlightNow && ttIsNow(e,opts.now);
+  const faculty=e.slot_type==='lab'?(e.batch_info||e.teacher_name||''):(e.faculty_name||e.teacher_name||'');
+  const tag=now?'NOW':(e.slot_type==='lab'?'LAB':'');
+  const meta=[e.room,faculty].filter(Boolean).join(' · ');
+  const title=[e.subject_name||e.short_name,e.subject_code,ttRange(e.start_time,e.end_time),e.room,faculty].filter(Boolean).join(' | ');
+  const cls='ttx-cell '+(e.slot_type==='lab'?'lab ':'')+(e.slot_type==='other'?'other ':'')+(now?'now':'');
+  const click=opts.editable?` onclick="ttEditSlot(${e.timetable_id})"`:'';
+  return `<${opts.editable?'button type="button"':'div'} class="${cls}" style="--h:${hues[ttKey(e)]}" title="${esc(title)}"${click}>
+    ${tag?`<span class="tag">${tag}</span>`:''}
+    <span class="n" ${tag?'style="padding-right:32px"':''}>${esc(e.short_name||e.subject_name)}</span>
+    <span class="c">${esc(e.subject_code||e.subject_name||'')}</span>
+    ${meta?`<span class="m">${esc(meta)}</span>`:''}
+  </${opts.editable?'button':'div'}>`;
+}
+
+function ttBuildGrid(d){                      // day -> period_no -> entry
+  const g={}; for(const e of d.entries){ if(e.period_no==null) continue; (g[e.day_of_week]=g[e.day_of_week]||{})[e.period_no]=e; } return g;
+}
+
+function ttDesktopHtml(d,opts,hues,grid){
+  const per=d.periods, days=d.days, now=opts.now;
+  const head='<tr><th class="ttx-corner">Day</th>'+per.map(p=>p.is_break
+      ?`<th class="ttx-brk"><small>${ttT(p.start_time)}<br>–<br>${ttT(p.end_time)}</small></th>`
+      :`<th>${esc(p.label)}<small>${ttRange(p.start_time,p.end_time)}</small></th>`).join('')+'</tr>';
+  const rows=days.map((day,i)=>{
+    const skip=new Set(); let tds='';
+    for(const p of per){
+      if(p.is_break){ if(i===0) tds+=`<td class="ttx-brk" rowspan="${days.length}">${esc(p.label.replace(/ /g,'\u00A0'))}</td>`; continue; }
+      if(skip.has(p.period_no)) continue;
+      const e=(grid[day]||{})[p.period_no];
+      if(e){ const sp=Math.max(1,e.span||1); for(let k=1;k<sp;k++) skip.add(p.period_no+k);
+        tds+=`<td colspan="${sp}">${ttCellHtml(e,hues,opts)}</td>`; }
+      else tds+= opts.editable
+        ?`<td><button type="button" class="ttx-empty" title="Add class" onclick="ttAddSlot('${day}',${p.period_no})">＋</button></td>`
+        :`<td><div class="ttx-empty">—</div></td>`;
+    }
+    return `<tr><td class="ttx-day ${opts.highlightNow&&day===now.day?'today':''}">${day.slice(0,3).toUpperCase()}</td>${tds}</tr>`;
+  }).join('');
+  return `<div class="ttx-wrap ${opts.editable?'ttx-edit':''}"><table class="ttx"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function ttMobileHtml(d,opts,hues,grid,day){
+  const per=d.periods, skip=new Set(); let out='';
+  for(const p of per){
+    if(p.is_break){ out+=`<div class="ttx-mrow brk"><div class="t">${ttT(p.start_time)}<br>${ttT(p.end_time)}</div><div class="b">${p.label.toUpperCase().includes('LUNCH')?'🍽':'☕'} ${esc(p.label)}</div></div>`; continue; }
+    if(skip.has(p.period_no)) continue;
+    const e=(grid[day]||{})[p.period_no];
+    if(e){ const sp=Math.max(1,e.span||1); for(let k=1;k<sp;k++) skip.add(p.period_no+k);
+      out+=`<div class="ttx-mrow"><div class="t">${ttT(e.start_time)}<br>${ttT(e.end_time)}</div><div class="b">${ttCellHtml(e,hues,opts)}</div></div>`; }
+    else out+=`<div class="ttx-mrow"><div class="t">${ttRange(p.start_time,p.end_time).replace('–','<br>')}</div><div class="b">${opts.editable
+      ?`<button type="button" class="ttx-empty" style="min-height:44px" onclick="ttAddSlot('${day}',${p.period_no})">＋ Add class</button>`
+      :'<div class="ttx-empty" style="min-height:44px;justify-content:flex-start">Free period</div>'}</div></div>`;
+  }
+  return out;
+}
+
+// mount: element, d: /api/timetable/view payload, opts: {editable, highlightNow}
+function ttRender(mount,d,opts={}){
+  opts=Object.assign({editable:false,highlightNow:true},opts);
+  opts.now=ttNow();
+  const st=window._ttx=window._ttx||{};
+  st.mount=mount; st.d=d; st.opts=opts;
+  if(!d.periods.length){
+    const legacy=d.entries.length
+      ?`<div class="notice"><b>Scheduled slots</b><small>${d.entries.map(e=>`${esc(e.day_of_week.slice(0,3))} ${ttRange(e.start_time,e.end_time)} – ${esc(e.subject_name||e.course_title||e.course_code||'Slot')}${e.room?' ('+esc(e.room)+')':''}`).join(' · ')}</small></div>`:'';
+    mount.innerHTML=`<div class="notice"><b>${d.entries.length?'A full grid is not available for this section yet.':'No timetable has been published for this section yet.'}</b><small>${opts.editable?'Use “Set up periods for this section”, then add classes.':'Please check back later or contact your department admin.'}</small></div>${legacy}`; return;
+  }
+  const hues=ttHues(d.entries), grid=ttBuildGrid(d);
+  const todayIdx=d.days.indexOf(opts.now.day);
+  if(!st.day||!d.days.includes(st.day)) st.day=todayIdx>=0?opts.now.day:d.days[0];
+  st.hues=hues; st.grid=grid;
+  const extras=d.entries.filter(e=>e.period_no==null);
+  mount.innerHTML=`
+    <div id="ttxNow"></div>
+    ${ttDesktopHtml(d,opts,hues,grid)}
+    <div class="ttx-mobile">
+      <div class="tabs tt-tabs" id="ttxDayTabs">${d.days.map(x=>`<button class="tab-btn ${x===st.day?'active':''}" onclick="ttSetDay('${x}')">${x.slice(0,3)}</button>`).join('')}</div>
+      <div id="ttxDayList">${ttMobileHtml(d,opts,hues,grid,st.day)}</div>
+    </div>
+    ${extras.length?`<div class="notice" style="margin-top:12px"><b>Other scheduled slots</b><small>${extras.map(e=>`${esc(e.day_of_week.slice(0,3))} ${ttRange(e.start_time,e.end_time)} – ${esc(e.subject_name||e.course_title||e.course_code||'Slot')}${e.room?' ('+esc(e.room)+')':''}`).join(' · ')}</small></div>`:''}
+    <div class="ttx-legend">
+      <span><i></i>Lecture</span><span><i class="dash"></i>Lab (batch-wise)</span><span><i class="dot"></i>Seminar / NCMC</span>
+      <span>Hover a block for full details${opts.editable?' · click to edit':''}</span>
+    </div>`;
+  ttNowBanner();
+}
+function ttSetDay(day){
+  const st=window._ttx; st.day=day;
+  document.querySelectorAll('#ttxDayTabs .tab-btn').forEach(b=>b.classList.toggle('active',b.textContent===day.slice(0,3)));
+  document.getElementById('ttxDayList').innerHTML=ttMobileHtml(st.d,st.opts,st.hues,st.grid,day);
+}
+function ttNowBanner(){                     // "Now: … / Next: …" strip (only when it is a class day)
+  const st=window._ttx, el=document.getElementById('ttxNow'); if(!el||!st.opts.highlightNow) return;
+  const now=ttNow(), todays=st.d.entries.filter(e=>e.day_of_week===now.day&&e.period_no!=null)
+        .sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time)));
+  const cur=todays.find(e=>ttIsNow(e,now)), nxt=todays.find(e=>String(e.start_time).slice(0,5)>now.time);
+  if(!st.d.days.includes(now.day)){el.innerHTML='';return}
+  const line=e=>`<b style="display:inline;margin:0">${esc(e.subject_name||e.short_name)}</b> <span style="color:var(--muted)">· ${esc(e.room||'')} · ${ttRange(e.start_time,e.end_time)}</span>`;
+  el.innerHTML=`<div class="notice" style="margin:0 0 12px">${
+    cur?`<small style="display:block;margin-bottom:2px">NOW</small>${line(cur)}${nxt?`<small style="display:block;margin-top:6px">NEXT</small>${line(nxt)}`:''}`
+    :nxt?`<small style="display:block;margin-bottom:2px">NEXT CLASS TODAY</small>${line(nxt)}`
+    :'<b>No more classes today 🎉</b>'}</div>`;
+}
+function ttStartClock(isMounted,onTick){      // refresh NOW highlighting once a minute, stop when view is gone
+  clearInterval(window._ttxTimer);
+  window._ttxTimer=setInterval(()=>{ if(!isMounted()){clearInterval(window._ttxTimer);return} onTick() },60000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STUDENT: Calendar section → "Class Timetable" tab
+// ═══════════════════════════════════════════════════════════════
+async function renderStudentTimetable(pane){
+  pane.innerHTML=`<div class="card">
+    <div class="ttx-head">
+      <div><h3 style="margin:0">Class Timetable</h3><div class="ttx-sub" id="ttxSub">Loading…</div></div>
+      <div class="field"><label for="ttxSec">Section</label><select id="ttxSec" aria-label="Select section"></select></div>
+    </div>
+    <div id="ttxMount"><div class="muted">Loading…</div></div>
+  </div>
+  <div class="card" style="margin-top:16px" id="ttxSubjects"></div>`;
+  async function load(sid){
+    const r=await api('/api/timetable/view'+(sid?'?section_id='+encodeURIComponent(sid):''));
+    const mount=document.getElementById('ttxMount'); if(!mount) return;
+    if(!r.ok){mount.innerHTML='<div class="notice"><b>Could not load the timetable.</b><small>'+esc(r.data&&r.data.error||'Please try again.')+'</small></div>';return}
+    const d=r.data, sel=document.getElementById('ttxSec');
+    sel.innerHTML=d.sections.map(s=>`<option value="${esc(s.section_id)}" ${s.section_id===d.section_id?'selected':''}>${esc(s.section_name)} · Sem ${s.semester}${s.section_id===d.default_section?' ★ My section':''}${s.slots?'':' (not published)'}</option>`).join('');
+    sel.onchange=()=>load(sel.value);
+    const sec=d.section, eff=(d.entries.find(e=>e.effective_from)||{}).effective_from;
+    document.getElementById('ttxSub').textContent=[sec.department_name||sec.department_id,'Semester '+sec.semester,sec.room_number?'Room '+sec.room_number:'',eff?'W.E.F. '+fmt(eff):''].filter(Boolean).join(' · ');
+    ttRender(mount,d,{editable:false,highlightNow:true});
+    renderSubjectsCard(d);
+    ttStartClock(()=>!!document.getElementById('ttxMount'),()=>{const st=window._ttx; if(st&&st.d&&document.getElementById('ttxMount')) ttRender(st.mount,st.d,st.opts)});
+  }
+  function renderSubjectsCard(d){
+    const by={}; for(const e of d.entries){ const k=ttKey(e); const o=by[k]=by[k]||{e,periods:0,fac:new Set()}; o.periods+=(e.span||1); if(e.teacher_name)o.fac.add(e.teacher_name); if(e.faculty_name)o.fac.add(e.faculty_name); }
+    const hues=ttHues(d.entries), rows=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0]));
+    document.getElementById('ttxSubjects').innerHTML=rows.length?`<h3>Subjects in this timetable</h3>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Subject</th><th>Code</th><th>Faculty</th><th>Periods</th></tr></thead><tbody>
+      ${rows.map(([k,o])=>`<tr><td><span class="ttx-sw" style="--h:${hues[k]}"></span>${esc((o.e.subject_name||'').replace(/ Lab$/,''))}</td>
+        <td style="font-size:12px;color:var(--muted)">${esc(o.e.subject_code||'—')}</td>
+        <td style="font-size:12px">${esc([...o.fac].join(', ')||'—')}</td><td>${o.periods}</td></tr>`).join('')}
+      </tbody></table></div>`:'';
+  }
+  load();
+}
+
+// Student Calendar view = two tabs: Academic Calendar (existing) | Class Timetable (new)
 async function renderStudentCalendar(c){
+  const tab=window._calTab||'cal';
+  c.innerHTML=`<div class="tabs tt-tabs" id="calTabs">
+      <button class="tab-btn ${tab==='cal'?'active':''}" data-t="cal">📅 Academic Calendar</button>
+      <button class="tab-btn ${tab==='tt'?'active':''}" data-t="tt">🕐 Class Timetable</button>
+    </div><div id="calPane"></div>`;
+  const pane=document.getElementById('calPane');
+  const show=async t=>{
+    window._calTab=t;
+    document.querySelectorAll('#calTabs .tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+    clearInterval(window._ttxTimer);
+    await (t==='tt'?renderStudentTimetable(pane):renderAcademicCalendar(pane));
+  };
+  document.querySelectorAll('#calTabs .tab-btn').forEach(b=>b.onclick=()=>show(b.dataset.t));
+  show(tab);
+}
+
+async function renderAcademicCalendar(c){
   c.innerHTML=`<div class="card"><div class="row" style="margin-bottom:14px">
     <div><h3 style="margin:0">Academic Calendar</h3><div style="font-size:12px;color:var(--muted)">Odd Semester 2026–27 · CSE 3rd Semester</div></div>
     <div style="display:flex;gap:8px;align-items:center">
@@ -2236,53 +2492,117 @@ async function renderAdminCourses(c){
 
 async function renderAdminTimetable(c){
   c.innerHTML=`<div class="card">
-    <h3>Timetable Management</h3>
-    <div class="notice"><b>📋 Note:</b><small>Timetable PDFs for Cluster B, C, D have been uploaded. Add slots below by entering the data from those PDFs. No automatic import is available until backend parsing is integrated.</small></div>
-    <div style="margin-top:16px"><button class="btn primary" onclick="openAddSlotModal()">+ Add Timetable Slot</button></div>
-    <div class="field" style="max-width:200px;margin-top:12px"><label>Filter by Section</label><select id="ttSec" onchange="loadTT()"><option value="">All</option><option>3A</option><option>3B</option><option>3C</option><option>3D</option><option>3E</option></select></div>
-    <div class="table-wrap" id="ttTable" style="margin-top:14px"><div class="muted">Loading…</div></div>
-  </div>`;
+    <div class="ttx-head">
+      <div><h3 style="margin:0">Timetable Management</h3><div class="ttx-sub">Click a class to edit it, or a ＋ cell to add one. Each section has its own timetable.</div></div>
+      <div class="field"><label for="admSec">Section</label><select id="admSec" aria-label="Select section"></select></div>
+    </div>
+    <div class="notice"><b>ℹ️ Sample timetables</b><small>The timetables for sections 3A–3E were generated as samples using the period structure of the supplied 3C4 timetable. Edit them here to match the official schedule.</small></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+      <button class="btn primary" onclick="ttAddSlot()">+ Add Slot</button>
+      <button class="btn" onclick="ttPeriodsModal()" id="admPerBtn">⏱ Edit Period Timings</button>
+      <button class="btn" onclick="ttInitPeriods()" id="admInitBtn" style="display:none">Set up periods for this section</button>
+    </div>
+    <div id="ttxMount"><div class="muted">Loading…</div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>All slots in this section</h3><div class="table-wrap" id="admTtList"></div></div>`;
   const [cr,tr]=await Promise.all([api('/api/courses'),api('/api/admin/teachers')]);
-  const courses=cr.ok?cr.data:[];const teachers=tr.ok?tr.data:[];
-  async function loadTT(){
-    const sec=document.getElementById('ttSec').value;
-    const r=await api(`/api/timetable${sec?'?section_id='+sec:''}`);
-    document.getElementById('ttTable').innerHTML=r.ok&&r.data.length?`<table class="tbl">
-      <thead><tr><th>Section</th><th>Day</th><th>Time</th><th>Course</th><th>Faculty</th><th>Room</th><th>Type</th><th>Del</th></tr></thead>
-      <tbody>${r.data.map(s=>`<tr>
-        <td><span class="badge">${esc(s.section_id)}</span></td>
-        <td>${esc(s.day_of_week)}</td>
-        <td style="font-size:12px">${s.start_time.slice(0,5)}–${s.end_time.slice(0,5)}</td>
-        <td style="font-size:12px">${esc(s.course_title||s.course_code||'—')}</td>
-        <td style="font-size:12px">${esc(s.teacher_name||s.teacher_id||'—')}</td>
-        <td style="font-size:12px">${esc(s.room||'—')}</td>
-        <td><span class="badge">${esc(s.slot_type)}</span></td>
-        <td><button class="btn sm danger" onclick="delSlot(${s.timetable_id})">✕</button></td>
-      </tr>`).join('')}</tbody></table>`:'<div class="muted">No timetable entries. Add slots using the button above.</div>';
+  const A=window._adm={sid:null,d:null,courses:cr.ok?cr.data:[],teachers:tr.ok?tr.data:[]};
+
+  async function load(sid){
+    const r=await api('/api/timetable/view'+(sid?'?section_id='+encodeURIComponent(sid):''));
+    if(!r.ok){toast((r.data&&r.data.error)||'Could not load timetable.');return}
+    const d=A.d=r.data; A.sid=d.section_id;
+    const sel=document.getElementById('admSec'); if(!sel) return;
+    sel.innerHTML=d.sections.map(s=>`<option value="${esc(s.section_id)}" ${s.section_id===d.section_id?'selected':''}>${esc(s.section_name)} (${esc(s.section_id)}) · ${s.slots} slots</option>`).join('');
+    sel.onchange=()=>load(sel.value);
+    const noPeriods=!d.periods.length;
+    document.getElementById('admInitBtn').style.display=noPeriods?'':'none';
+    document.getElementById('admPerBtn').style.display=noPeriods?'none':'';
+    ttRender(document.getElementById('ttxMount'),d,{editable:true,highlightNow:false});
+    const rows=d.entries;
+    document.getElementById('admTtList').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>Day</th><th>Period</th><th>Time</th><th>Subject</th><th>Faculty</th><th>Room</th><th>Type</th><th></th></tr></thead><tbody>
+      ${rows.map(s=>`<tr><td>${esc(s.day_of_week.slice(0,3))}</td><td>${s.period_no?('P'+s.period_no+(s.span>1?'–P'+(s.period_no+s.span-1):'')):'—'}</td>
+        <td style="font-size:12px">${ttRange(s.start_time,s.end_time)}</td>
+        <td style="font-size:12px">${esc(s.subject_name||s.course_title||s.course_code||'—')}<div class="muted" style="font-size:11px">${esc(s.subject_code||'')}</div></td>
+        <td style="font-size:12px">${esc(s.slot_type==='lab'&&s.batch_info?s.batch_info:(s.faculty_name||s.teacher_name||s.teacher_id||'—'))}</td>
+        <td style="font-size:12px">${esc(s.room||'—')}</td><td><span class="badge">${esc(s.slot_type)}</span></td>
+        <td style="white-space:nowrap"><button class="btn sm" onclick="ttEditSlot(${s.timetable_id})">Edit</button> <button class="btn sm danger" onclick="ttDeleteSlot(${s.timetable_id})">✕</button></td></tr>`).join('')}
+      </tbody></table>`:'<div class="muted">No timetable entries for this section yet.</div>';
   }
-  window.openAddSlotModal=()=>openModal(`<h3>Add Timetable Slot</h3>
-    <div class="form-row">
-      <div class="field"><label>Section *</label><select id="slSec"><option>3A</option><option>3B</option><option>3C</option><option>3D</option><option>3E</option></select></div>
-      <div class="field"><label>Day *</label><select id="slDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div>
-    </div>
-    <div class="form-row">
-      <div class="field"><label>Start Time *</label><input type="time" id="slSt"></div>
-      <div class="field"><label>End Time *</label><input type="time" id="slEt"></div>
-    </div>
-    <div class="field"><label>Course</label><select id="slCourse"><option value="">— None (Break) —</option>${courses.map(c=>`<option value="${c.course_code}">${esc(c.course_code)} – ${esc(c.course_title)}</option>`).join('')}</select></div>
-    <div class="field"><label>Faculty</label><select id="slTeach"><option value="">— None —</option>${teachers.map(t=>`<option value="${t.teacher_id}">${esc(t.teacher_id)} – ${esc(t.full_name)}</option>`).join('')}</select></div>
-    <div class="form-row">
-      <div class="field"><label>Room</label><input id="slRoom" placeholder="PJ-301"></div>
-      <div class="field"><label>Type</label><select id="slType"><option value="lecture">Lecture</option><option value="lab">Lab</option><option value="tutorial">Tutorial</option><option value="break">Break</option></select></div>
-    </div>
-    <button class="btn primary" style="width:100%;margin-top:8px" onclick="saveSlot()">Add Slot</button>`,'600px');
-  window.saveSlot=async()=>{
-    const r=await api('/api/admin/timetable','POST',{section_id:document.getElementById('slSec').value,day_of_week:document.getElementById('slDay').value,start_time:document.getElementById('slSt').value,end_time:document.getElementById('slEt').value,course_code:document.getElementById('slCourse').value||null,teacher_id:document.getElementById('slTeach').value||null,room:document.getElementById('slRoom').value,slot_type:document.getElementById('slType').value});
-    if(r.ok){toast('Slot added!');closeModal();loadTT()} else toast('Failed.');
+  window.ttReload=()=>load(A.sid);
+
+  const opt=(v,t,sel)=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(t)}</option>`;
+  window.ttAddSlot=(day,pno)=>ttSlotModal(null,{day_of_week:day,period_no:pno});
+  window.ttEditSlot=id=>ttSlotModal((A.d.entries.find(e=>e.timetable_id===id)),{});
+  function ttSlotModal(s,pre){
+    const v=Object.assign({day_of_week:'Monday',period_no:1,span:1,slot_type:'lecture'},s||{},Object.fromEntries(Object.entries(pre||{}).filter(([,x])=>x!=null)));
+    const per=A.d.periods.filter(p=>!p.is_break);
+    if(!per.length){toast('Set up periods for this section first.');return}
+    openModal(`<h3>${s?'Edit':'Add'} Timetable Slot <small style="font-weight:600;color:var(--muted);font-size:13px">· ${esc(A.sid)}</small></h3>
+      <div class="form-row">
+        <div class="field"><label>Day *</label><select id="slDay">${A.d.days.map(d=>opt(d,d,v.day_of_week)).join('')}</select></div>
+        <div class="field"><label>Period *</label><select id="slPer">${per.map(p=>opt(p.period_no,`${p.label} (${ttRange(p.start_time,p.end_time)})`,v.period_no)).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Periods covered</label><select id="slSpan">${[1,2,3].map(n=>opt(n,n===1?'1 period':n+' periods (e.g. lab)',v.span||1)).join('')}</select></div>
+        <div class="field"><label>Type</label><select id="slType">${TT_TYPES_UI.map(t=>opt(t,t[0].toUpperCase()+t.slice(1),v.slot_type)).join('')}</select></div>
+      </div>
+      <div class="field"><label>Course</label><select id="slCourse" onchange="ttCourseChanged()"><option value="">— None / custom (e.g. Seminar) —</option>${A.courses.map(c=>opt(c.course_code,`${c.course_code} – ${c.course_title}`,v.course_code)).join('')}</select></div>
+      <div class="form-row">
+        <div class="field"><label>Subject name</label><input id="slName" value="${esc(v.subject_name||'')}" placeholder="Data Structures"></div>
+        <div class="field"><label>Short name</label><input id="slShort" value="${esc(v.short_name||'')}" placeholder="DS" maxlength="8"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Subject code</label><input id="slCode" value="${esc(v.subject_code||'')}" placeholder="23CS3PCDST"></div>
+        <div class="field"><label>Room / Lab</label><input id="slRoom" value="${esc(v.room||'')}" placeholder="PJ-301"></div>
+      </div>
+      <div class="field"><label>Faculty</label><select id="slTeach"><option value="">— Auto from course allocation —</option>${A.teachers.map(t=>opt(t.teacher_id,`${t.teacher_id} – ${t.full_name}`,v.teacher_id)).join('')}</select></div>
+      <div class="field"><label>Batch-wise faculty / note (labs)</label><input id="slBatch" value="${esc(v.batch_info||'')}" placeholder="B1-PSV, B2-PSV, B3-AG, B4-SA"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn primary" style="flex:1" onclick="ttSaveSlot(${s?s.timetable_id:'null'})">${s?'Save Changes':'Add Slot'}</button>
+        ${s?`<button class="btn danger" onclick="ttDeleteSlot(${s.timetable_id},true)">Delete</button>`:''}
+      </div>`,'640px');
+  }
+  window.ttCourseChanged=()=>{
+    const code=document.getElementById('slCourse').value, c=A.courses.find(x=>x.course_code===code); if(!c) return;
+    document.getElementById('slName').value=c.course_title;
+    document.getElementById('slCode').value=c.course_code;
+    document.getElementById('slShort').value=c.course_title.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0].toUpperCase()).join('').slice(0,5);
   };
-  window.delSlot=async(id)=>{if(!confirm('Delete this slot?'))return;const r=await api(`/api/admin/timetable/${id}`,'DELETE');if(r.ok){toast('Deleted.');loadTT()}};
-  loadTT();
+  window.ttSaveSlot=async id=>{
+    const g=x=>document.getElementById(x).value;
+    const body={section_id:A.sid,day_of_week:g('slDay'),period_no:g('slPer'),span:g('slSpan'),slot_type:g('slType'),
+      course_code:g('slCourse')||null,subject_name:g('slName'),short_name:g('slShort'),subject_code:g('slCode'),
+      room:g('slRoom'),teacher_id:g('slTeach')||null,batch_info:g('slBatch')};
+    const r=await api(id?`/api/admin/timetable/${id}`:'/api/admin/timetable',id?'PUT':'POST',body);
+    if(r.ok){toast(id?'Slot updated.':'Slot added.');closeModal();ttReload()} else toast((r.data&&r.data.error)||'Could not save slot.');
+  };
+  window.ttDeleteSlot=async(id,fromModal)=>{
+    if(!confirm('Delete this timetable slot?')) return;
+    const r=await api(`/api/admin/timetable/${id}`,'DELETE');
+    if(r.ok){toast('Slot deleted.');if(fromModal)closeModal();ttReload()} else toast('Could not delete.');
+  };
+  window.ttInitPeriods=async()=>{
+    const r=await api(`/api/admin/timetable/${A.sid}/periods`,'POST',{});
+    if(r.ok){toast('Default periods created. You can adjust the timings next.');ttReload()} else toast((r.data&&r.data.error)||'Failed.');
+  };
+  window.ttPeriodsModal=()=>{
+    openModal(`<h3>Period Timings <small style="font-weight:600;color:var(--muted);font-size:13px">· ${esc(A.sid)}</small></h3>
+      <div class="muted" style="font-size:12px;margin-bottom:10px">Changing a period's time also updates every class placed in it. Times must not overlap.</div>
+      ${A.d.periods.map(p=>`<div class="form-row" style="grid-template-columns:1.2fr 1fr 1fr;align-items:end">
+        <div class="field"><label>${p.is_break?'Break':'Period'}</label><input data-pid="${p.period_id}" data-f="label" value="${esc(p.label)}"></div>
+        <div class="field"><label>Start</label><input type="time" data-pid="${p.period_id}" data-f="start_time" value="${esc(p.start_time)}"></div>
+        <div class="field"><label>End</label><input type="time" data-pid="${p.period_id}" data-f="end_time" value="${esc(p.end_time)}"></div></div>`).join('')}
+      <button class="btn primary" style="width:100%;margin-top:10px" onclick="ttSavePeriods()">Save Timings</button>`,'600px');
+  };
+  window.ttSavePeriods=async()=>{
+    const by={}; document.querySelectorAll('#modalContent [data-pid]').forEach(i=>{(by[i.dataset.pid]=by[i.dataset.pid]||{period_id:+i.dataset.pid})[i.dataset.f]=i.value});
+    const r=await api(`/api/admin/timetable/${A.sid}/periods`,'PUT',{periods:Object.values(by)});
+    if(r.ok){toast('Period timings updated.');closeModal();ttReload()} else toast((r.data&&r.data.error)||'Could not update timings.');
+  };
+  load();
 }
+const TT_TYPES_UI=['lecture','lab','tutorial','other'];
 
 async function renderAdminCalendar(c){
   c.innerHTML=`<div class="card">

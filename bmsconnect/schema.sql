@@ -238,8 +238,31 @@ CREATE TABLE IF NOT EXISTS timetable (
     course_code VARCHAR(20),
     teacher_id VARCHAR(20),
     room VARCHAR(30),
-    slot_type ENUM('lecture','lab','tutorial','break') DEFAULT 'lecture',
+    slot_type ENUM('lecture','lab','tutorial','break','other') DEFAULT 'lecture',
     effective_from DATE,
+    -- Section-wise timetable additions (nullable => backward compatible with older rows)
+    period_no INT NULL,              -- links to timetable_periods.period_no (NULL = free-time legacy slot)
+    span INT DEFAULT 1,              -- number of consecutive periods covered (2 for a lab block)
+    subject_name VARCHAR(150),
+    short_name VARCHAR(10),
+    subject_code VARCHAR(20),
+    faculty_name VARCHAR(100),       -- optional free-text override of the linked teacher
+    batch_info VARCHAR(255),         -- lab batch-wise faculty, e.g. 'B1-PSV, B2-PSV, B3-AG, B4-SA'
+    FOREIGN KEY (section_id) REFERENCES sections(section_id),
+    INDEX idx_tt_section_day (section_id, day_of_week, period_no)
+);
+
+-- Period structure per section (timings, breaks and lunch are data, not hardcoded)
+CREATE TABLE IF NOT EXISTS timetable_periods (
+    period_id INT AUTO_INCREMENT PRIMARY KEY,
+    section_id VARCHAR(10) NOT NULL,
+    seq INT NOT NULL,                -- display order, includes breaks
+    period_no INT NULL,              -- NULL for break / lunch rows
+    label VARCHAR(40) NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    is_break BOOLEAN DEFAULT FALSE,
+    UNIQUE KEY unique_period (section_id, seq),
     FOREIGN KEY (section_id) REFERENCES sections(section_id)
 );
 
