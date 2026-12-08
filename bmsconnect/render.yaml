@@ -17,6 +17,8 @@ services:
         sync: false
       - key: SEED_ADMIN_PASSWORD
         sync: false
+      - key: GEMINI_API_KEY      # student chatbot; set in the Render dashboard
+        sync: false
     # NOTE: Render's Free plan uses an ephemeral filesystem (SQLite resets on restart/redeploy).
     # For persistent SQLite + uploads on a paid Starter plan, uncomment the disk block and DATA_DIR:
     # - key: DATA_DIR

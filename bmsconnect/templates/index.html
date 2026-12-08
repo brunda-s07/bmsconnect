@@ -823,6 +823,38 @@ html.dark .side, html.dark .card, html.dark .modal-box {
   -webkit-backdrop-filter: blur(14px);
   border-color: rgba(123, 147, 255, 0.2) !important;
 }
+
+/* ═══════════════════════════════════════════════════
+   STUDENT CHATBOT (navigation assistant) – only created for the student role
+═══════════════════════════════════════════════════ */
+#bmsBotFab{position:fixed;right:22px;bottom:22px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #4568f559;z-index:9000;transition:transform .15s,opacity .15s}
+#bmsBotFab:hover{transform:translateY(-2px)}
+#bmsBotFab:focus-visible,#bmsBotSend:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+html.dark #bmsBotFab{color:#0b1120;box-shadow:0 8px 24px #0006}
+#bmsBotWin{position:fixed;right:22px;bottom:88px;width:340px;height:min(460px,calc(100vh - 110px));display:none;flex-direction:column;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.2);z-index:9000;overflow:hidden}
+#bmsBotWin.open{display:flex}
+html.dark #bmsBotWin{background:rgba(19,28,46,.94);border-color:rgba(123,147,255,.2)}
+.bmsbot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bmsbot-title{font-weight:850;font-size:15px;letter-spacing:-.2px}
+.bmsbot-title span{color:var(--blue)}
+.bmsbot-sub{font-size:11px;color:var(--muted)}
+.bmsbot-close{border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted)}
+.bmsbot-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bmsbot-msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bmsbot-msg.bot{align-self:flex-start;background:#f4f6ff;border-left:3px solid var(--blue);border-top-left-radius:6px}
+.bmsbot-msg.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+html.dark .bmsbot-msg.bot{background:#16203a}
+html.dark .bmsbot-msg.user{color:#0b1120}
+.bmsbot-msg.typing{color:var(--muted)}
+.bmsbot-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#bmsBotInput{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);outline:none;cursor:text}
+html.dark #bmsBotInput{background:#131c2e}
+#bmsBotInput:focus{border-color:var(--blue)}
+#bmsBotSend:disabled,#bmsBotInput:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:600px){
+  #bmsBotFab{right:16px;bottom:16px}
+  #bmsBotWin{right:12px;left:12px;width:auto;bottom:80px}
+}
 </style>
 
 <script>
@@ -1211,10 +1243,12 @@ function launchApp(role, profile){
 
   buildNav(role);
   navigateTo(role==='student'?'stu-dashboard':role==='teacher'?'tch-dashboard':'adm-dashboard');
+  chatbotSetup(role);   // floating assistant: student role only
 }
 
 async function logout(){
   await api('/api/logout','POST');
+  chatbotSetup(null);   // remove the assistant on sign-out
   document.getElementById('appShell').classList.remove('show');
   document.getElementById('loginPage').classList.remove('hidden');
   document.getElementById('loginErr').style.display='none';
@@ -2703,6 +2737,89 @@ function renderAdminExam(c){
     <div class="notice"><b>Use the Academic Calendar section to publish CIE and SEE schedules as calendar events.</b><small>Go to Calendar → Add Event and select type "CIE Exam" or "SEE Exam".</small></div>
     <button class="btn primary" style="margin-top:10px" onclick="navigateTo('adm-calendar')">Go to Calendar →</button>
   </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STUDENT CHATBOT (navigation assistant) – created for the student role only
+// Talks to POST /api/chatbot. The Gemini API key stays on the server.
+// ═══════════════════════════════════════════════════════════════
+const BOT_WELCOME="Hi! I'm your BMSConnect assistant. How can I help you navigate the portal?";
+
+function chatbotSetup(role){            // role === 'student' → show; anything else → remove
+  try{
+    const mounted=!!document.getElementById('bmsBotFab');
+    if(role==='student'){ if(!mounted) chatbotMount(); }
+    else if(mounted){ document.getElementById('bmsBotFab').remove(); document.getElementById('bmsBotWin').remove(); }
+  }catch(e){ console.error('Chatbot setup failed',e); }
+}
+
+function chatbotMount(){
+  const fab=document.createElement('button');
+  fab.id='bmsBotFab'; fab.type='button'; fab.title='Ask the BMSConnect assistant';
+  fab.setAttribute('aria-label','Open BMSConnect assistant'); fab.setAttribute('aria-expanded','false');
+  fab.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+
+  const win=document.createElement('div');
+  win.id='bmsBotWin'; win.setAttribute('role','dialog'); win.setAttribute('aria-label','BMSConnect assistant');
+  win.innerHTML=`
+    <div class="bmsbot-head">
+      <div><div class="bmsbot-title">BMS<span>Connect</span> Assistant</div><div class="bmsbot-sub">Portal navigation help</div></div>
+      <button type="button" class="bmsbot-close" aria-label="Close chat">✕</button>
+    </div>
+    <div class="bmsbot-msgs" id="bmsBotMsgs" aria-live="polite"></div>
+    <div class="bmsbot-form">
+      <input id="bmsBotInput" type="text" maxlength="300" placeholder="Ask how to use the portal…" autocomplete="off" aria-label="Your question">
+      <button type="button" id="bmsBotSend" class="btn primary">Send</button>
+    </div>`;
+
+  document.body.appendChild(win);
+  document.body.appendChild(fab);
+  chatbotAdd('bot',BOT_WELCOME);
+
+  fab.onclick=()=>chatbotToggle();
+  win.querySelector('.bmsbot-close').onclick=()=>chatbotToggle(false);
+  document.getElementById('bmsBotSend').onclick=chatbotSend;
+  document.getElementById('bmsBotInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();chatbotSend()} });
+  win.addEventListener('keydown',e=>{ if(e.key==='Escape') chatbotToggle(false) });
+}
+
+function chatbotToggle(force){
+  const win=document.getElementById('bmsBotWin'), fab=document.getElementById('bmsBotFab');
+  if(!win||!fab) return;
+  const open=typeof force==='boolean'?force:!win.classList.contains('open');
+  win.classList.toggle('open',open);
+  fab.setAttribute('aria-expanded',String(open));
+  if(open){ document.getElementById('bmsBotInput').focus(); chatbotScroll(); } else fab.focus();
+}
+
+function chatbotAdd(who,text,extra){
+  const box=document.getElementById('bmsBotMsgs'); if(!box) return null;
+  const el=document.createElement('div');
+  el.className='bmsbot-msg '+who+(extra?' '+extra:'');
+  el.textContent=text;                    // textContent → model/user text can never inject HTML
+  box.appendChild(el); chatbotScroll();
+  return el;
+}
+function chatbotScroll(){ const b=document.getElementById('bmsBotMsgs'); if(b) b.scrollTop=b.scrollHeight }
+
+async function chatbotSend(){
+  const input=document.getElementById('bmsBotInput'), btn=document.getElementById('bmsBotSend');
+  if(!input||input.disabled) return;
+  const text=input.value.trim();
+  if(!text) return;
+  chatbotAdd('user',text); input.value='';
+  input.disabled=true; btn.disabled=true;
+  const typing=chatbotAdd('bot','Thinking…','typing');
+  const r=await api('/api/chatbot','POST',{message:text});
+  if(typing) typing.remove();
+  let reply;
+  if(r.ok&&r.data&&r.data.reply) reply=r.data.reply;
+  else if(r.networkError) reply="I couldn't reach the server. Please check your connection and try again.";
+  else if(r.status===401) reply='Your session has expired. Please sign in again.';
+  else reply=(r.data&&r.data.error)||'Something went wrong. Please try again.';
+  chatbotAdd('bot',reply);
+  const i2=document.getElementById('bmsBotInput'), b2=document.getElementById('bmsBotSend');
+  if(i2){ i2.disabled=false; b2.disabled=false; i2.focus() }
 }
 
 // ═══════════════════════════════════════════════════════════════

@@ -1326,6 +1326,12 @@ def teacher_timetable():
     return jsonify(rows2list(rows))
 
 # ──────────────────────────────────────────────
+# Student navigation chatbot (Gemini) – see chatbot.py
+# ──────────────────────────────────────────────
+from chatbot import chatbot_bp
+app.register_blueprint(chatbot_bp)
+
+# ──────────────────────────────────────────────
 # File server for static assets
 # ──────────────────────────────────────────────
 @app.route('/')
